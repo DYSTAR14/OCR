@@ -19,5 +19,9 @@ First public release.
 - Unit tests for the text checks (MRZ check digits, Arabic normalisation, number matching, metrics), and GitHub Actions CI that runs them with ruff on Linux and Windows.
 - Security policy, contributing guide, code of conduct, issue forms and pull request template.
 
+### Security
+
+- Pillow pinned to 13.0.0, which fixes the 43 advisories Dependabot reported for 12.3.0. The ID-card and document examples give the same results as with 12.3.0.
+
 [Unreleased]: https://github.com/DYSTAR14/OCR/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/DYSTAR14/OCR/releases/tag/v0.1.0
