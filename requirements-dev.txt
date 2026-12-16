@@ -1,0 +1,8 @@
+# Tools for tests and lint only. The tests need no PaddlePaddle, models or GPU.
+#   pip install -r requirements-dev.txt
+#   pytest
+#   ruff check .
+numpy==2.3.5
+pillow==12.3.0
+pytest==9.2.0
+ruff==0.17.7

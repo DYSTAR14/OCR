@@ -1,0 +1,83 @@
+name: Bug report
+description: Something fails, crashes or reads a value wrong.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach real documents.** Issues are public. No real ID card, passport, bank statement or invoice, no photo of one, and no OCR output from one, even partly blurred.
+        Reproduce the problem with a file from `test_data/` instead. See [SECURITY.md](https://github.com/DYSTAR14/OCR/blob/main/SECURITY.md).
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Personal data
+      options:
+        - label: This issue contains no real identity or financial document, and no OCR output from one.
+          required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: What were you running?
+      options:
+        - read_card() / examples/read_id_card.py (ID cards, passports)
+        - examples/extract_document.py (invoices, statements, PDFs)
+        - ocr_lab.Engines directly
+        - A notebook
+        - install_paddleocr.ps1 or installation
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: For a wrong reading, give the expected value and the value you got.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The command or code you ran, and which `test_data/` file it used.
+      placeholder: |
+        python examples/read_id_card.py test_data/arabic/holdout_c/<file>.png --lang ar
+    validations:
+      required: true
+
+  - type: input
+    id: paddleocr-version
+    attributes:
+      label: PaddleOCR and PaddlePaddle versions
+      description: 'Run: python -c "import paddle, paddleocr; print(paddleocr.__version__, paddle.__version__)"'
+      placeholder: 3.7.0, 3.3.1
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: GPU model and memory, or CPU.
+      placeholder: RTX 2060 SUPER 8 GB
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: Paste the full traceback, if any. Remove file paths you consider private.
+      render: shell

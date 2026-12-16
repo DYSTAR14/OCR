@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+type: software
+title: "OCR: document extraction with small models"
+abstract: >-
+  Reading ID cards, passports, invoices and bank statements with open OCR models
+  of 2B parameters or fewer, built on PaddleOCR 3.7. Numbers are accepted
+  automatically only when two different models agree or a passport MRZ check
+  digit confirms them. Includes synthetic test sets and saved results.
+authors:
+  - name: DYSTAR14
+repository-code: "https://github.com/DYSTAR14/OCR"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-16
+keywords:
+  - OCR
+  - document extraction
+  - PaddleOCR
+  - ID card
+  - passport MRZ
+  - Arabic OCR
+  - invoice extraction
+references:
+  - type: software
+    title: PaddleOCR
+    authors:
+      - name: PaddlePaddle Authors
+    repository-code: "https://github.com/PaddlePaddle/PaddleOCR"
+    license: Apache-2.0

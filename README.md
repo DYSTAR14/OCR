@@ -1,5 +1,10 @@
 # OCR: document extraction with small models
 
+[![CI](https://github.com/DYSTAR14/OCR/actions/workflows/ci.yml/badge.svg)](https://github.com/DYSTAR14/OCR/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+![PaddleOCR 3.7](https://img.shields.io/badge/PaddleOCR-3.7-blue.svg)
+
 Read **ID cards, passports, invoices and bank statements** with open OCR models of 2B parameters or fewer, on one 8 GB GPU or a CPU. Built on [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 3.7: PP-OCRv5, PP-StructureV3 and the 0.9B vision-language model PaddleOCR-VL-1.6.
 
 Every claim here comes with test data and results you can re-run. The main idea is **dual reading**: two different models read each value, and a number is only accepted automatically when they agree or when a checksum confirms it. Everything else goes to a person.
@@ -124,6 +129,7 @@ text = eng.ppocr("scan.png", lang="en").text            # plain text, fast
 | [`ocr_lab.py`](ocr_lab.py) | `Engines`: loads PP-OCRv5, PP-StructureV3 and PaddleOCR-VL-1.6 on first use and manages GPU memory (VL in float16 fits 8 GB cards). Also error-rate metrics and test-image rendering |
 | [`arabic_lab.py`](arabic_lab.py) | `read_card()`, the ID pipeline: VL-1.6 reads the fields, PP-OCRv5 reads the MRZ and re-reads numbers, then numbers are accepted or sent to review. Arabic text normalisation, MRZ check digits, fix for mixed Arabic/Latin line order |
 | [`examples/`](examples/) | Two command-line scripts: ID cards and documents |
+| [`tests/`](tests/) | Unit tests for MRZ check digits, Arabic normalisation, number matching and metrics. Run in seconds without a GPU or models |
 | [`arabic_ocr_validation.ipynb`](arabic_ocr_validation.ipynb) | Arabic-script study with saved results: Arabic, Persian, Urdu, Pashto, Kurdish, Uyghur and Sindhi; fonts; image quality; Tests A, B and C |
 | [`multilang_ocr_test.ipynb`](multilang_ocr_test.ipynb) | English, Hindi, Telugu, Bengali and Arabic cards: VL-1.6 vs PP-OCRv5 |
 | [`PaddleOCR_Ultimate_Guide.md`](PaddleOCR_Ultimate_Guide.md) | Long reference for PaddleOCR 3.x: install on every platform, all pipelines, benchmarks, Arabic and RTL fixes, troubleshooting |
@@ -159,6 +165,12 @@ To regenerate images: `A.build_holdout(seed=2026)` (Test B) or `seed=777` (Test 
 ## Reproduce the results
 
 Open `arabic_ocr_validation.ipynb` with the `paddle-env` kernel. Section 12 rebuilds the Test A, B and C tables from the saved CSVs in `test_data/arabic/`, so it needs no GPU; only cell 12.6 runs the models, on one passport. Run sections 1 to 2 to read every image again.
+
+## Contributing
+
+Bug reports, results on new document types and fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). **Never attach a real ID card, passport or statement to an issue**; use the synthetic files in `test_data/` ([SECURITY.md](SECURITY.md) explains why and how to report privately). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+To cite this work, use **Cite this repository** in the sidebar ([CITATION.cff](CITATION.cff)).
 
 ## License
 

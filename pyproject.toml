@@ -1,0 +1,25 @@
+# Tool settings only. This repo is research code, not an installable package:
+# install its dependencies with requirements.txt (see README).
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# Notebooks are exploratory and keep their outputs; lint the .py modules, examples and tests.
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+# pycodestyle errors and warnings, pyflakes, bugbear, pyupgrade
+select = ["E", "W", "F", "B", "UP"]
+ignore = [
+    "E741",  # `l` for a line of text is used on purpose in short loops
+    "B905",  # zip() over lists built together; strict= adds nothing here
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Long lines here are test-card text and MRZ layouts, easier to check against the card unwrapped.
+"arabic_lab.py" = ["E501", "E731"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
