@@ -493,7 +493,7 @@ Three synthetic documents, generated from HTML with known values: an Arabic/Engl
 | PP-StructureV3 · PDF rendered at 300 dpi | 12/12 | 32/32 | 39/40, the bad row flagged by the balance check | 3.7–6 s |
 | PP-StructureV3 · tilted photo | **0/12** | **0/32** | – | 0.8 s |
 | PP-StructureV3 · photo straightened first | 12/12 | 32/32 | – | 0.8 s |
-| PDF text layer only | amounts 11/11 | amounts 16/16 | amounts 79/80 | under 0.1 s |
+| PDF text layer only | amounts 11/11 | amounts 16/16 | amounts 80/80, but 2 rows split across lines | under 0.1 s |
 
 **Re-verification: what held and what broke**
 
@@ -612,7 +612,7 @@ The same method that validated the ID-card pipeline: design on one set, find fai
 * [HSN code digit requirements 2025–26](https://www.india-briefing.com/news/india-hsn-code-guidebook-2025-explained-40494.html/)
 * [Indian passport](https://en.wikipedia.org/wiki/Indian_passport)
 * [EPIC number format](https://www.bankbazaar.com/voter-id/epic-number-in-voter-id.html)
-* [PAN 2.0 QR code](https://cleartax.in/s/pan-2-0)
+* [PAN 2.0 and the PAN QR code (Ministry of Finance press release)](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2077922)
 * [Driving licence number format](https://www.zoho.com/mail/help/adminconsole/pi-defn-india-driving-license.html)
 * [Bank statement narration patterns, India](https://www.terra-insight.com/insights/bank-statement-narration-patterns-india/)
 * [UPI/NEFT/IMPS/RTGS codes, 2026](https://mybankstatementanalysis.com/blog/upi-neft-imps-rtgs-codes-explained)

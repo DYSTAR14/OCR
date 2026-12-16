@@ -448,7 +448,7 @@ In combined mode both APIs share this GPU time.
 * [HSN code digit requirements 2025–26](https://www.india-briefing.com/news/india-hsn-code-guidebook-2025-explained-40494.html/)
 * [Indian passport](https://en.wikipedia.org/wiki/Indian_passport)
 * [EPIC number format](https://www.bankbazaar.com/voter-id/epic-number-in-voter-id.html)
-* [PAN 2.0 QR code](https://cleartax.in/s/pan-2-0)
+* [PAN 2.0 and the PAN QR code (Ministry of Finance press release)](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2077922)
 * [Driving licence number format](https://www.zoho.com/mail/help/adminconsole/pi-defn-india-driving-license.html)
 * [Bank statement narration patterns, India](https://www.terra-insight.com/insights/bank-statement-narration-patterns-india/)
 * [UPI/NEFT/IMPS/RTGS codes, 2026](https://mybankstatementanalysis.com/blog/upi-neft-imps-rtgs-codes-explained)

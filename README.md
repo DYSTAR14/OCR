@@ -23,12 +23,14 @@ python examples/read_id_card.py test_data/arabic/holdout_c/ar_fr_passport-v0__Ar
 {
   "accepted": ["07061958", "4055135"],
   "review": [],
-  "mrz": {"doc_no": "RL4055135", "dob": "580607", "expiry": "281004", "valid": true},
-  "text": ["جواز سفر - PASSEPORT", "...", "P<LBNTANIOS<<WILLIAM<<<<<<<<<<<<<<<<<<<<<<<<", "RL40551357LBN5806078M2810043<<<<<<<<<<<<<<<6"]
+  "mrz": {"line": "RL40551357LBN5806078M2810043<<<<<<<<<<<<<<<6", "doc_no": "RL4055135", "dob": "580607", "expiry": "281004", "valid": true},
+  "eastern_digits": false,
+  "seconds": 14.82,
+  "text": ["جواز سفر - PASSEPORT", "TANIOS / طانيوس : Nom / الشهرة / ...", "P<LBNTANIOS<<WILLIAM<<<<<<<<<<<<<<<<<<<<<<<<", "RL40551357LBN5806078M2810043<<<<<<<<<<<<<<<6"]
 }
 ```
 
-The passport number and date of birth were accepted because the machine-readable zone (MRZ) check digits confirm them. That is the right answer for this card.
+The passport number and date of birth were accepted because the machine-readable zone (MRZ) check digits confirm them. That is the right answer for this card. `seconds` includes model warm-up on the first card; with the models loaded, a card takes about 3 s.
 
 ## Results
 
@@ -73,7 +75,7 @@ Hardware: Windows 11, NVIDIA RTX 2060 SUPER 8 GB, AMD Ryzen 5 5500. Details and 
 
 ## Install
 
-Python 3.12. Tested on Windows 11 with an NVIDIA GPU. The same packages install on Linux; see the [guide's install section](PaddleOCR_Ultimate_Guide.md#2-installation) for Linux and macOS. CPU works but is much slower.
+Python 3.12. Tested on Windows 11 with an NVIDIA GPU. Pinned to PaddleOCR 3.7.0; 3.8.0 (Dec 2026, PaddleOCR-VL-1.8) is not tested yet. The same packages install on Linux; see the [guide's install section](PaddleOCR_Ultimate_Guide.md#2-installation) for Linux and macOS. CPU works but is much slower.
 
 ```bash
 conda create -n paddle-env python=3.12 -y
@@ -158,7 +160,7 @@ To regenerate images: `A.build_holdout(seed=2026)` (Test B) or `seed=777` (Test 
 - **Synthetic cards on plain backgrounds.** Real cards add guilloche patterns, holograms, glare and photos, so expect lower auto-accept rates.
 - **Eastern Arabic and Persian digits** (٠-٩, ۰-۹) always go to review, unless a passport MRZ confirms them. Confusions such as ٥ read as ٠ caused every wrong number accepted in the earlier test round. Automating them needs a stronger digit model, for example a fine-tuned recogniser.
 - **Phone photos must be straightened** before document extraction (see the results table).
-- **Arabic paragraph text from PP-StructureV3** can come out with words in reverse order. Table cells are correct.
+- **Arabic words from PP-StructureV3 can come out in reverse order**, in paragraphs and inside table cells. On PDFs rendered at 300 dpi, 5 of the 8 statement descriptions and 3 of the 4 invoice item names were reversed. Numbers in table cells were not affected.
 - **The document checks are designed, not built.** The design in [`design/`](design/) describes balance reconciliation, GST invoice rules and field names. The code here covers reading the page.
 - **ID-card tests cover Arabic-script cards.** Indian documents (Aadhaar, PAN and others) are designed for, but not yet tested.
 

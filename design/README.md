@@ -19,7 +19,7 @@ First release (decided Sep 27): **India only**. Bahrain and the Arabic set (Saud
 | `html/dual_check_document_reader.html` | Visual design page for the pipelines (open in a browser) |
 | `html/extraction_api_blueprint.html` | Visual design page for the two APIs (open in a browser) |
 
-The PDFs and HTML pages include the diagrams; the Markdown files mark where each diagram belongs. Start with the PDFs: GitHub shows them in the browser. To view an HTML page, download it and open it in a browser.
+The PDFs and HTML pages include the diagrams; the Markdown files mark where each diagram belongs. Start with the PDFs: GitHub shows them in the browser. The PDFs and HTML pages are a snapshot exported on Sep 27 2026; the Markdown files carry later corrections and are the current text where they differ. To view an HTML page, download it and open it in a browser.
 
 Evidence behind the numbers:
 

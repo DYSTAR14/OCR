@@ -1,8 +1,8 @@
 # PaddleOCR 3.x — Ultimate Guide
 
-> **Version:** 3.7.0 (Latest — Jun 11, 2026) · PaddleX 3.7.2 · PaddlePaddle 3.3.1 (3.4.0 on CUDA 12.9/13.0 channels)  
+> **Version:** 3.7.0 (Jun 11, 2026; 3.8.0 is out but not tested here, see [§0](#0-whats-new-in-341--370)) · PaddleX 3.7.2 · PaddlePaddle 3.3.1 (3.4.0 on CUDA 12.9/13.0 channels)  
 > **Platforms:** macOS (Apple Silicon) · Windows 10/11 x64 · Linux x86-64 — see [§2 Installation](#2-installation) and [§14 Platform Notes](#14-platform-notes--macos--windows--linux)  
-> **Source:** Official docs at [paddleocr.ai](http://www.paddleocr.ai) + [PyPI](https://pypi.org/project/paddleocr/) + [GitHub (73.2k ⭐)](https://github.com/PaddlePaddle/PaddleOCR)  
+> **Source:** Official docs at [paddleocr.ai](https://www.paddleocr.ai) + [PyPI](https://pypi.org/project/paddleocr/) + [GitHub](https://github.com/PaddlePaddle/PaddleOCR)  
 > **Compiled:** March 19, 2026 (updated March 28, 2026) · **Updated for 3.7 + Windows/Linux:** September 26, 2026  
 > **How to read measurements:** timings, benchmarks and source-code line numbers marked *(M4, 3.4.0)* were measured on an Apple M4 CPU with PaddleOCR 3.4.0. They are not valid for GPU machines, and line numbers shift between releases.  
 > **Verified Against:** [Official docs](http://www.paddleocr.ai/latest/en/) + [GitHub README](https://github.com/PaddlePaddle/PaddleOCR) + [PyPI](https://pypi.org/project/paddleocr/) + [Installation Guide](http://www.paddleocr.ai/latest/en/version3.x/installation.html) + [PP-OCRv5 Tutorial](http://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/OCR.html) + [PaddleOCR-VL Tutorial](http://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/PaddleOCR-VL.html) + [Upgrade Notes](http://www.paddleocr.ai/latest/en/update/upgrade_notes.html) + [PaddlePaddle PyPI](https://pypi.org/project/paddlepaddle/)
@@ -44,6 +44,8 @@
 ## 0. What's New in 3.4.1 – 3.7.0
 
 > **Source:** [GitHub releases](https://github.com/PaddlePaddle/PaddleOCR/releases), [OCR pipeline docs](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/OCR.html), [PaddleOCR-VL docs](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/PaddleOCR-VL.html) (checked Sep 26, 2026)
+
+> **Newer release, not tested here:** [PaddleOCR 3.8.0](https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0) (Dec 3, 2026) makes **PaddleOCR-VL-1.8** the default document parser (97.44 % on OmniDocBench v1.6; same 0.96B size as VL-1.6), adds PP-DocLayoutV4, and needs PaddleX 3.8.x. Everything in this guide was tested on 3.7.0.
 
 | Version | Date | What changed | Impact on this guide |
 |---------|------|--------------|----------------------|
@@ -107,7 +109,7 @@ PaddleOCR 3.x (v3.7.0)
 | Python (paddlepaddle 3.3.1 wheels on PyPI) | 3.9 – 3.13 (arm64) | 3.9 – 3.13 | 3.9 – 3.13 (x86-64 only — no Linux ARM64 wheel on PyPI) |
 | PaddleOCR-VL fast backends (vLLM / SGLang / FastDeploy) | ❌ — use MLX-VLM or llama.cpp | ❌ native — **Docker or WSL only** | ✅ native (CC ≥ 8.0, CUDA ≥ 12.6) |
 | PaddleOCR-VL native Paddle engine | ✅ CPU | ✅ GPU (CC ≥ 7.0) / CPU | ✅ GPU / CPU |
-| High-Performance Inference (`enable_hpi`) | ❌ | ❌ native — Docker or WSL | ✅ (Python 3.8 – 3.12) |
+| High-Performance Inference (`enable_hpi`) | ❌ | ❌ native — Docker or WSL | ✅ (Python 3.9 – 3.12) |
 | MKL-DNN / OpenVINO CPU acceleration | ❌ (ARM64) | ✅ x86-64 | ✅ x86-64 |
 | Model cache default | `~/.paddlex` | `%USERPROFILE%\.paddlex` | `~/.paddlex` |
 
@@ -200,7 +202,7 @@ python -m pip install paddlepaddle-gpu==3.3.1 \
 python -m pip install "paddleocr[doc-parser,ie]"
 python -c "import paddle; paddle.utils.run_check()"
 
-# Optional — High-Performance Inference (Linux only, Python 3.8-3.12)
+# Optional — High-Performance Inference (Linux only, Python 3.9-3.12)
 paddleocr install_hpi_deps gpu        # or: cpu
 
 # Optional — fast PaddleOCR-VL serving (Linux only; GPU CC >= 8.0, CUDA >= 12.6)
@@ -423,6 +425,7 @@ ocr_ar = PaddleOCR(lang="ar")                         # auto → PP-OCRv5 Arabic
 | Hardware | Backend | v6 medium | v6 small | v6 tiny | v5 server | v5 mobile |
 |----------|---------|:---:|:---:|:---:|:---:|:---:|
 | NVIDIA A100 | PaddlePaddle | 0.29 | 0.25 | 0.13 | 0.32 | 0.25 |
+| NVIDIA A100 | TensorRT | -- | 0.32 | 0.16 | -- | 0.33 |
 | NVIDIA V100 | PaddlePaddle | 0.72 | 0.49 | 0.21 | 0.66 | 0.50 |
 | NVIDIA V100 | ONNX Runtime | 0.67 | 0.53 | 0.29 | 0.77 | 0.46 |
 | NVIDIA V100 | TensorRT | 0.77 | 0.60 | 0.23 | 0.73 | 0.59 |
@@ -477,7 +480,7 @@ Synthetic A4 bank statement at 144 DPI (30 transactions, Indian number format, 3
 **Takeaways:**
 - PP-OCRv5 Mobile still works in 3.7 and is fast. For English documents, swap in **`en_PP-OCRv5_mobile_rec`**: it is faster and more accurate here (official: 85.25 % vs 81.29 %).
 - PP-OCRv6 Small had the best balance on this test: perfect recall, and the fastest on CPU.
-- Official PP-OCRv6 accuracy numbers use a different evaluation set, so they are **not directly comparable** with PP-OCRv5 numbers. Always test on your own documents.
+- The official v5-vs-v6 tables ([§3.7](#37-pp-ocrv6-vs-pp-ocrv5--which-to-use)) use one in-house set for both, but it is not this statement test, and the per-module model lists mix evaluation sets. Always test on your own documents.
 - One synthetic page is a smoke test, not a benchmark suite. Re-run on real statements before switching models.
 
 **Existing PP-OCRv5 projects** (e.g. bank-statement parsers tuned on v5 output): upgrading to 3.7 silently switches `PaddleOCR()` to PP-OCRv6. Pin `ocr_version="PP-OCRv5"` or explicit model names until you have re-validated your regex/parsing on v6 output.
@@ -1588,11 +1591,11 @@ To fine-tune the VLM (e.g. PaddleOCR-VL-0.9B) for specific business scenarios, u
 
 ```bash
 # CUDA 11.8
-python -m pip install paddlepaddle-gpu==3.3.0 \
+python -m pip install paddlepaddle-gpu==3.3.1 \
     -i https://www.paddlepaddle.org.cn/packages/stable/cu118/
 
 # CUDA 12.6 (Recommended)
-python -m pip install paddlepaddle-gpu==3.3.0 \
+python -m pip install paddlepaddle-gpu==3.3.1 \
     -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
 
 # Verify GPU
@@ -1619,7 +1622,7 @@ python -c "import paddle; print(paddle.device.cuda.device_count())"
 
 | Capability | Status | Details |
 |------------|--------|---------|
-| **Installation** | ✅ Works | `pip install paddlepaddle==3.3.0` (CPU version) |
+| **Installation** | ✅ Works | `pip install paddlepaddle==3.3.1` (CPU version) |
 | **Training Scripts** | ✅ Works | All `tools/train.py` functionality available |
 | **GPU Acceleration** | ❌ Not available | No CUDA support on macOS |
 | **Performance** | ⚠️ Very slow | 10-50× slower than NVIDIA GPU |
@@ -1648,7 +1651,7 @@ Intel Mac (CPU, 8 cores):  15-24 hours     (20-32× slower)
 
 ```bash
 # 1. Install PaddlePaddle CPU version
-pip install paddlepaddle==3.3.0
+pip install paddlepaddle==3.3.1
 
 # 2. Clone training repo
 git clone https://github.com/PaddlePaddle/PaddleOCR
@@ -1736,8 +1739,8 @@ For any serious training work, use **free cloud GPU options**:
 
 ```bash
 # PaddlePaddle (required)
-pip install paddlepaddle==3.3.0  # CPU
-pip install paddlepaddle-gpu==3.3.0  # GPU
+pip install paddlepaddle==3.3.1  # CPU
+pip install paddlepaddle-gpu==3.3.1  # GPU
 
 # PaddleOCR (required)
 pip install paddleocr>=3.4.0
@@ -2211,7 +2214,7 @@ wget https://paddleocr.bj.bcebos.com/dygraph_v2.1/multilingual/arabic_PP-OCRv3_r
 tar -xf arabic_PP-OCRv3_rec_train.tar
 ```
 
-Full model zoo: [PaddleOCR Model List](https://github.com/PaddlePaddle/PaddleOCR/blob/release/3.2/doc/doc_en/models_list_en.md)
+Full model zoo: [PaddleOCR Model List](https://www.paddleocr.ai/latest/en/version3.x/model_list.html)
 
 ### 12.12 Practical Training Checklist
 
@@ -2557,7 +2560,7 @@ for res in output:
 |---------|---------|-------|
 | PaddlePaddle GPU | ✅ Native | Same Paddle index channels as Windows; match `nvidia-smi` "CUDA Version" |
 | PaddleOCR-VL + vLLM / SGLang / FastDeploy | ✅ Native | GPU Compute Capability ≥ 8.0 (Ampere+) and CUDA ≥ 12.6. SGLang/FastDeploy: CC < 12.0 |
-| HPI (`enable_hpi=True`) | ✅ | `paddleocr install_hpi_deps cpu\|gpu`; Python 3.8 – 3.12; GPU needs CUDA 11.8 + cuDNN 8.9 or CUDA 12.6 + cuDNN 9.5 |
+| HPI (`enable_hpi=True`) | ✅ | `paddleocr install_hpi_deps cpu\|gpu`; Python 3.9 – 3.12; GPU needs CUDA 11.8 + cuDNN 8.9 or CUDA 12.6 + cuDNN 9.5 |
 | Docker images | ✅ | All official images target Linux — see [§2.5](#25-docker-linux-or-windows-via-docker-desktop--wsl2) |
 | ARM64 (aarch64) | ⚠️ | No `paddlepaddle` aarch64 wheel on PyPI — build from source or use vendor images (e.g. Jetson) |
 
@@ -3370,15 +3373,15 @@ Languages: Chinese, English, Japanese + 46 Latin-script languages. For other scr
 
 | Model | Use Case |
 |-------|----------|
-| `PP-DocLayout` | Standard layout detection |
-| `PP-DocLayout-S` | Lightweight layout detection (fast) |
+| `PP-DocLayout_plus-L` | PP-StructureV3's default: most accurate |
+| `PP-DocLayout-L` / `-M` / `-S` | Older family: `-L` most accurate, `-S` fastest |
 
 ### Formula Models
 
 | Model | Use Case |
 |-------|----------|
-| `PP-FormulaNet` | Full formula recognition |
-| `PP-FormulaNet-S` | Lightweight formula recognition (fast) |
+| `PP-FormulaNet_plus-L` | PP-StructureV3's default: most accurate (also `_plus-M`, `_plus-S`) |
+| `PP-FormulaNet-L` / `-S` | Older family: `-S` is the lightweight, fast option |
 
 ### PaddleOCR-VL Models
 
@@ -3822,7 +3825,7 @@ PaddleX 3.x uses the new **PIR format** (`inference.json` + `inference.pdiparams
 
 ### 25.7 Strategy 6: High-Performance Inference (Linux Only)
 
-The official HPI runs natively **only on Linux x86-64** (Python 3.8 – 3.12). It is **not available on Apple Silicon**, and on **Windows** the docs recommend running it inside Docker or WSL2 ([HPI docs](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/deployment/high_performance_inference.md)):
+The official HPI runs natively **only on Linux x86-64** (Python 3.9 – 3.12). It is **not available on Apple Silicon**, and on **Windows** the docs recommend running it inside Docker or WSL2 ([HPI docs](https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/inference_deployment/local_inference/high_performance_inference.en.md)):
 
 ```python
 # ❌ Does NOT work on Mac
@@ -3834,7 +3837,7 @@ ocr = PaddleOCR(enable_hpi=True)
 ```
 
 HPI auto-selects the best backend (Paddle Inference, OpenVINO, ONNX Runtime, TensorRT) and converts to ONNX when beneficial. Supported device types:
-- `cpu`: Linux x86_64, Python 3.8-3.12
+- `cpu`: Linux x86_64, Python 3.9-3.12
 - `gpu`: Linux x86_64 with CUDA 11.8 + cuDNN 8.9 or CUDA 12.6 + cuDNN 9.5
 
 ### 25.8 Strategy 7: Skip Detection for Known Layouts
@@ -3995,7 +3998,7 @@ TensorRT FP16 on NVIDIA GPU → ~1-2s/page
 | Parallel Inference | http://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/instructions/parallel_inference.html |
 | Benchmark Guide | http://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/instructions/benchmark.html |
 | Server Deployment | http://www.paddleocr.ai/latest/en/version3.x/deployment/serving.html |
-| High-Performance Inference | https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/deployment/high_performance_inference.md |
+| High-Performance Inference | https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/inference_deployment/local_inference/high_performance_inference.en.md |
 | GitHub Releases (changelog) | https://github.com/PaddlePaddle/PaddleOCR/releases |
 | PaddlePaddle Windows pip install | https://www.paddlepaddle.org.cn/documentation/docs/en/install/pip/windows-pip_en.html |
 | Ollama OpenAI-compatible API (local LLM for PP-ChatOCRv4) | https://docs.ollama.com/api/openai-compatibility |
