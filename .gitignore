@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---------------------------------------------------------------
+# Jupyter
+# ---------------------------------------------------------------
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------
+# Editor / machine-specific settings
+# (.vscode/settings.json points at G:\program_file on this PC only)
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+
+# ---------------------------------------------------------------
+# Environments and secrets: never push these
+# ---------------------------------------------------------------
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+credentials*.json
+
+# ---------------------------------------------------------------
+# Model weights and caches: download them, don't commit them
+# (install_paddleocr.ps1 keeps them under G:\program_file\paddle_cache)
+# ---------------------------------------------------------------
+*.pdparams
+*.pdiparams
+*.pdmodel
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+models/
+official_models/
+paddle_cache/
+.paddleocr/
+.paddlex/
+output/
+
+# ---------------------------------------------------------------
+# Installer leftovers, logs and temp files
+# ---------------------------------------------------------------
+pip-cache/
+tmp/
+*.log
+*.tmp
+# Empty file made by an unquoted `pip install pkg>=0.3.27` in PowerShell
+/0.3.27
+
+# ---------------------------------------------------------------
+# Local backups (git history replaces these)
+# ---------------------------------------------------------------
+*-backup.md
+*.bak
+*.orig
+
+# ---------------------------------------------------------------
+# OS / Office files
+# ---------------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*

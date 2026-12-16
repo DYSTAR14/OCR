@@ -1,0 +1,31 @@
+{
+  "measured": "2026-09-26",
+  "gpu": "NVIDIA RTX 2060 SUPER 8 GB (8,192 MB; Windows uses ~350-450 MB); Windows 11, sysmem fallback on (driver default)",
+  "software": "PaddleOCR 3.7.0, PaddlePaddle 3.3.1",
+  "scripts": "scratchpad: vram_bench.py, vram_breakdown.py, lazy_probe.py, ppsv3_cap.py, fp16_check.py, lazy_selftest.py",
+  "per_engine": [
+    {"engine": "PP-OCRv5 (PP-OCRv5_server_det + arabic_PP-OCRv5_mobile_rec)", "load_s": 2.7, "first_call_s": 0.4, "steady_s": 0.1, "held_mb": 98, "peak_mb": 640},
+    {"engine": "PP-StructureV3 (9 models, PP-OCRv5 inside)", "load_s": 17.6, "first_call_s": 8.2, "steady_s": 3.0, "held_mb": 1301, "peak_mb": 5485, "note": "peak on a 300 dpi page (2480x3508)"},
+    {"engine": "PaddleOCR-VL-1.6 float32 (PaddleX default here: no bfloat16 on Turing)", "load_s": 1.7, "first_call_s": 7.3, "steady_s": 2.3, "held_mb": 3656, "peak_mb": 8121, "note": "peak happens while loading, not while reading"},
+    {"engine": "PaddleOCR-VL-1.6 float16", "load_s": null, "first_call_s": null, "steady_s": null, "held_mb": 2767, "peak_mb": 6140, "note": "load + first read 5.6 s"}
+  ],
+  "read_card_paths": [
+    {"setup": "as before: fp32, one PP-OCR copy per lang code, no cache release", "held_mb": 3969, "reserved_mb": 10388, "spill_mb": 3482, "card_median_s": 6.6, "card_max_s": 18.1},
+    {"setup": "fp32 + one shared PP-OCR copy + release() after heavy calls", "held_mb": 3763, "reserved_mb": 3780, "spill_mb": 0, "card_median_s": 3.5, "card_max_s": 4.9},
+    {"setup": "fp16 + shared copy + release()", "held_mb": 2866, "reserved_mb": 3135, "spill_mb": 0, "card_median_s": null, "card_max_s": null}
+  ],
+  "service_mix": [
+    {"setup": "PP-StructureV3 + read_card engines, fp32, before fixes", "held_mb": 8220, "reserved_mb": 12475, "spill_mb": 5584, "card_s": "2.9-9.8", "page_s": "1.1-6.7"},
+    {"setup": "both, fp32, shared copy + release()", "held_mb": 4994, "reserved_mb": 5076, "page_300dpi_peak_mb": 9179, "card_s": "2.7-4.4", "page_s": "0.8-5.4"},
+    {"setup": "both, fp16, lazy Engines", "held_mb": 4104, "reserved_mb": 4413, "page_300dpi_peak_mb": 8289, "card_s": "3.6-5.4", "page_s": "0.9-5.5"}
+  ],
+  "fp16_vs_fp32_28_testC_cards": {"fp32": {"accepted_correct": 31, "wrong": 0, "identical_to_saved": "28/28", "word_recall": 0.820, "median_s": 3.0, "max_s": 8.0},
+                                  "fp16": {"accepted_correct": 31, "wrong": 0, "identical_to_saved": "28/28", "word_recall": 0.820, "median_s": 3.5, "max_s": 10.1}},
+  "ppsv3_300dpi_caps": [
+    {"setting": "default", "peak_mb": 5388, "numbers_found": "29/29"},
+    {"setting": "text_det_limit_type=max, side 2560", "peak_mb": 3724, "numbers_found": "27/29", "lost": ["300123456700003", "12500.00"]},
+    {"setting": "render at 150 or 200 dpi", "numbers_found": "28/29", "lost": ["12500.00"]}
+  ],
+  "unload": {"method": "Engines.unload(): drop reference, gc.collect(), paddle.device.cuda.empty_cache()", "seconds": 0.2, "frees": "all held memory (back to 0 MB)"},
+  "reload_cost_s": {"PaddleOCR-VL-1.6": 7.0, "PP-StructureV3": 26}
+}

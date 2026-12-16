@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dual-Check Document Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Naskh+Arabic:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F3F6F4; --surface:#FFFFFF; --ink:#17232A; --muted:#58686F; --rule:#D3DCD7; --tint:#E6EEE9;
+  --a:#2C5C9E; --a-tint:#E3ECF8; --b:#96561B; --b-tint:#F6EADD;
+  --ok:#1C7751; --ok-tint:#DDF0E6; --warn:#A8700F; --warn-tint:#F8EDD6; --bad:#B0372B;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --ar:"Noto Naskh Arabic","Segoe UI","Tahoma",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10171A; --surface:#172126; --ink:#E3ECE8; --muted:#98A9A3; --rule:#2A3A40; --tint:#1B292E;
+    --a:#83AAE8; --a-tint:#1C2A3D; --b:#E2A15F; --b-tint:#35271A;
+    --ok:#4FC28F; --ok-tint:#173127; --warn:#E6B45A; --warn-tint:#352B17; --bad:#EE7D70;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10171A; --surface:#172126; --ink:#E3ECE8; --muted:#98A9A3; --rule:#2A3A40; --tint:#1B292E;
+  --a:#83AAE8; --a-tint:#1C2A3D; --b:#E2A15F; --b-tint:#35271A;
+  --ok:#4FC28F; --ok-tint:#173127; --warn:#E6B45A; --warn-tint:#352B17; --bad:#EE7D70;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-inline:20px;padding-block:28px 64px}
+.wrap{max-width:1040px;margin-inline:auto;display:grid;gap:44px}
+header{display:grid;gap:10px;max-width:760px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(30px,5vw,44px)/1.05 var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 24px/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--display);margin:0 0 4px}
+p{margin:0;max-width:68ch}
+.lede{font-size:17px;color:var(--ink)}
+.muted{color:var(--muted)}
+.ar{font-family:var(--ar);font-size:1.05em}
+code,.mono{font-family:var(--mono);font-size:.9em}
+section{display:grid;gap:14px}
+.pill{display:inline-block;font:500 12px/1 var(--mono);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.pa{background:var(--a-tint);color:var(--a)} .pb{background:var(--b-tint);color:var(--b)}
+.pok{background:var(--ok-tint);color:var(--ok)} .pw{background:var(--warn-tint);color:var(--warn)}
+.keyrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13.5px;color:var(--muted)}
+figure{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px;display:grid;gap:12px}
+.scroll{overflow-x:auto}
+figure svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink);font-family:var(--body)}
+figcaption{font-size:13.5px;color:var(--muted);max-width:80ch}
+/* SVG classes (page CSS, so both themes work) */
+.bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.bx-a{fill:var(--a-tint);stroke:var(--a);stroke-width:1.4}
+.bx-b{fill:var(--b-tint);stroke:var(--b);stroke-width:1.4}
+.bx-l{fill:var(--tint);stroke:var(--ink);stroke-width:1.2}
+.bx-ok{fill:var(--ok-tint);stroke:var(--ok);stroke-width:1.4}
+.bx-w{fill:var(--warn-tint);stroke:var(--warn);stroke-width:1.4}
+.bx-n{fill:var(--surface);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.3}
+.ln-a{fill:none;stroke:var(--a);stroke-width:1.8}
+.ln-b{fill:none;stroke:var(--b);stroke-width:1.8}
+.ln-ok{fill:none;stroke:var(--ok);stroke-width:1.6}
+.ln-w{fill:none;stroke:var(--warn);stroke-width:1.6}
+.ln-d{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4}
+.mk{fill:var(--ink)} .mk-a{fill:var(--a)} .mk-b{fill:var(--b)} .mk-ok{fill:var(--ok)} .mk-w{fill:var(--warn)} .mk-d{fill:var(--muted)}
+.t{fill:var(--ink);font-size:13px;font-weight:600}
+.ts{fill:var(--muted);font-size:11px}
+.ta{fill:var(--a);font-size:11.5px;font-weight:600;font-family:var(--mono)}
+.tb{fill:var(--b);font-size:11.5px;font-weight:600;font-family:var(--mono)}
+.tok{fill:var(--ok);font-size:11.5px;font-weight:600}
+.tw{fill:var(--warn);font-size:11.5px;font-weight:600}
+.lane{fill:var(--muted);font-size:11px;font-family:var(--mono);letter-spacing:.06em}
+.lanebg{fill:var(--tint);opacity:.55}
+/* tables */
+.tw-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}
+th{font:600 12px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--tint)}
+td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600} td.m{color:var(--warn);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.card ul{margin:0;padding-left:18px;display:grid;gap:6px}
+pre.json{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13px/1.55 var(--mono)}
+.jk{color:var(--a)} .jok{color:var(--ok)} .jw{color:var(--warn)} .jc{color:var(--muted)}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px;max-width:78ch}
+footer{font-size:13px;color:var(--muted)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Design · two pipelines behind two APIs · India first (Bahrain, Arabic phase 2) · models ≤ 2B</span>
+  <h1>Dual-Check Document Reader</h1>
+  <p class="lede">Two pipelines, each behind its own API: the <strong>ID pipeline</strong> (PP-OCRv5 + VL-1.6) for ID cards and passports, and the <strong>documents pipeline</strong> (PP-StructureV3 + VL-1.6) for invoices, receipts and bank statements. In both, every value is read by <strong>two different engines</strong>, then checked against the <strong>document's own arithmetic, check digits and rules</strong>. A value is used automatically only when both layers are satisfied; everything else goes to a person, with the candidates shown.</p>
+  <div class="keyrow">
+    <span class="pill pa">Documents API · PP-StructureV3 + VL-1.6</span>
+    <span class="pill pb">ID API · PP-OCRv5 + VL-1.6</span>
+    <span class="pill pok">✓ verified</span>
+    <span class="pill pw">⚠ review</span>
+  </div>
+</header>
+
+<!-- ============ TWO PIPELINES ============ -->
+<section>
+  <h2>Two pipelines, two APIs</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th></th><th>ID pipeline · ID API</th><th>Documents pipeline · Documents API</th></tr></thead>
+    <tbody>
+      <tr><td>Endpoint</td><td class="mono">POST /v1/id/extract</td><td class="mono">POST /v1/documents/extract</td></tr>
+      <tr><td>Reads</td><td>12 ID document types from India, Bahrain and the Arabic set; any passport by its MRZ</td><td>Invoices, receipts, bank statements: every printed field, table and QR code</td></tr>
+      <tr><td>Engines</td><td>PP-OCRv5 + VL-1.6</td><td>PP-StructureV3 + VL-1.6, plus the PDF text layer</td></tr>
+      <tr><td>Layer 1 · two readers</td><td>VL-1.6 against PP-OCRv5 read with 2.0× wider lines</td><td>PP-StructureV3 against the text layer (digital pages) or a VL-1.6 re-read (rows that fail on scans)</td></tr>
+      <tr><td>Layer 2 · the document's own rules</td><td>MRZ check digits, ID-number rules (Verhoeff for Aadhaar), the signed Aadhaar QR, dates</td><td>Sums, VAT and GST, running balance, IBAN, GSTIN, ZATCA and India e-invoice QR</td></tr>
+      <tr><td>GPU memory (VL-1.6 float16)</td><td class="mono">holds 2.9 GB · peak 3.8 GB per card</td><td class="mono">holds 1.2 GB (4.0 GB with VL-1.6) · peak 5.4 GB per 300 dpi page (~8.2 GB with VL-1.6)</td></tr>
+      <tr><td>Status</td><td class="y">Reading tested on 584 synthetic card images, 0 wrong in Test C (sections 10–11)</td><td class="m">3 synthetic documents tested; engine not built (sections 1–9)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Both share VL-1.6 and the two-layer rule. On one GPU both APIs run in one process with one copy of VL-1.6; in production each API gets its own GPU. API design: <a href="https://claude.ai/artifact/4c748J7RQWJeCQ7GfH6BTS">Extraction API Blueprint</a>.</p>
+</section>
+
+
+<section>
+  <h2>0 · Re-verification (Sep 26 2026): what held, what broke</h2>
+  <p>Tested on a realistic 40-row, 2-page Arabic bank statement, with both pipelines loaded in one process inside one worker thread, as the service would run.</p>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Claim</th><th>Measured</th><th>Verdict</th><th>Design change</th></tr></thead>
+    <tbody>
+      <tr><td>Everything runs in memory, nothing written to disk</td><td>PDF bytes → pages → both engines as arrays; no files created by the pipeline</td><td class="y">holds</td><td>none</td></tr>
+      <tr><td>Models created and run in one worker thread</td><td>Works for PP-StructureV3 and VL-1.6</td><td class="y">holds</td><td>Create models inside the executor thread, not at import</td></tr>
+      <tr><td>Both pipelines fit on the 8 GB GPU</td><td>First: <strong>peak 7,930 of 8,192 MB</strong>. Later measured: 8.2 GB held + 5.6 GB spilled into system RAM. After float16 VL-1.6, one PP-OCRv5 copy and cache release: <strong>4.1 GB held</strong>; a 300 dpi page still peaks at 8.3 GB</td><td class="m">just over</td><td>Two APIs; in split mode the Documents API gets a 12 GB+ GPU (section 6)</td></tr>
+      <tr><td>Scan ≈ 20 s per page</td><td><strong>VL-1.6: 67 s</strong> on a dense 40-row page (18 s on an 8-row page); time grows with the amount of text</td><td class="n">wrong</td><td>Scans must always stream; VL-1.6 re-reads only the regions the checks could not confirm, full page only as fallback (needs testing)</td></tr>
+      <tr><td>Digital PDF ≈ 4 s per page</td><td>PP-StructureV3 at 300 dpi: 5–6 s per page</td><td class="m">close</td><td>Plan for ~6 s per page</td></tr>
+      <tr><td>Balance check catches row errors</td><td>PDF: 39/40 rows exact, and the check flagged exactly the one wrong row</td><td class="y">holds</td><td>none</td></tr>
+      <tr><td>Tables come out in reading order</td><td>PP-StructureV3 on the PNG returned the 40 rows <strong>bottom to top</strong>; every value right, every balance check failed</td><td class="n">broke</td><td>New step: order rows by date and by which direction the balance chain holds, before checking</td></tr>
+      <tr><td>Columns found by header</td><td>Page 2 of the PDF continues the table <strong>with no header row</strong></td><td class="n">gap</td><td>Stitching step: continuation pages inherit the column map of the previous page when the column count matches</td></tr>
+      <tr><td>Text layer = exact second reader</td><td>79/80 amounts present, but as loose text: no rows or columns</td><td class="m">partly</td><td>On digital PDFs, layer 1 confirms <em>digits</em> only; placement is proven by layer 2</td></tr>
+      <tr><td>"Has a text layer" means digital</td><td>Not tested; scanner "searchable PDFs" carry an invisible OCR text layer that can be wrong</td><td class="m">risk</td><td>Treat a page as scanned when its text is invisible over a full-page image; a text layer that disagrees with the rendered page is also a tampering signal</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ FIGURE 1: READING ============ -->
+<section>
+  <h2>1 · Documents pipeline: two independent readers per page</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 960 470" role="img" aria-label="Reading stage: a digital PDF is read by its text layer (reader B) and by PP-StructureV3 on a 300 dpi render (reader A); a scanned PDF, image or photo is rendered or straightened, then read by PP-StructureV3 (reader A) and VL-1.6 (reader B). All readings meet as field candidates.">
+      <defs>
+        <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-a" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-b" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <!-- lanes -->
+      <rect class="lanebg" x="300" y="22" width="480" height="184" rx="8"/>
+      <rect class="lanebg" x="300" y="292" width="480" height="172" rx="8"/>
+      <text class="lane" x="312" y="40">DIGITAL PDF · about 6 s / page</text>
+      <text class="lane" x="312" y="310">SCANNED PDF · IMAGE · PHOTO · 20–70 s / page</text>
+
+      <!-- input + router -->
+      <rect class="bx" x="20" y="190" width="132" height="62" rx="8"/>
+      <text class="t" x="86" y="216" text-anchor="middle">PDF or image</text>
+      <text class="ts" x="86" y="234" text-anchor="middle">one page at a time</text>
+      <path class="ln" d="M152,221 H186" marker-end="url(#m)"/>
+      <polygon class="bx" points="240,176 298,221 240,266 182,221"/>
+      <text class="t" x="240" y="217" text-anchor="middle">Text</text>
+      <text class="t" x="240" y="233" text-anchor="middle">layer?</text>
+
+      <!-- yes branch -->
+      <path class="ln" d="M240,176 V80 H326" marker-end="url(#m)"/>
+      <path class="ln" d="M240,158 H326" marker-end="url(#m)"/>
+      <text class="ts" x="248" y="126">yes</text>
+      <!-- no branch -->
+      <path class="ln" d="M240,266 V350 H326" marker-end="url(#m)"/>
+      <text class="ts" x="248" y="312">no</text>
+
+      <!-- digital lane boxes -->
+      <rect class="bx-b" x="330" y="52" width="200" height="56" rx="8"/>
+      <text class="t" x="430" y="75" text-anchor="middle">PDF text layer</text>
+      <text class="ts" x="430" y="93" text-anchor="middle">pypdfium2 · digits &amp; Latin exact</text>
+      <rect class="bx" x="330" y="130" width="200" height="56" rx="8"/>
+      <text class="t" x="430" y="153" text-anchor="middle">Render page at 300 dpi</text>
+      <text class="ts" x="430" y="171" text-anchor="middle">built-in PDF input is too low-res</text>
+      <path class="ln" d="M530,158 H556" marker-end="url(#m)"/>
+      <rect class="bx-a" x="560" y="130" width="200" height="56" rx="8"/>
+      <text class="t" x="660" y="153" text-anchor="middle">PP-StructureV3</text>
+      <text class="ts" x="660" y="171" text-anchor="middle">layout · tables · Arabic rec · ~1–4 s</text>
+
+      <!-- scan lane boxes -->
+      <rect class="bx" x="330" y="322" width="200" height="56" rx="8"/>
+      <text class="t" x="430" y="345" text-anchor="middle">Render 300 dpi + straighten</text>
+      <text class="ts" x="430" y="363" text-anchor="middle">OpenCV deskew · ~0.1 s</text>
+      <path class="ln" d="M530,350 H556" marker-end="url(#m)"/>
+      <rect class="bx-a" x="560" y="322" width="200" height="56" rx="8"/>
+      <text class="t" x="660" y="345" text-anchor="middle">PP-StructureV3</text>
+      <text class="ts" x="660" y="363" text-anchor="middle">same settings as above · ~1 s</text>
+      <path class="ln" d="M430,378 V424 H556" marker-end="url(#m)"/>
+      <rect class="bx-b" x="560" y="396" width="200" height="56" rx="8"/>
+      <text class="t" x="660" y="419" text-anchor="middle">VL-1.6 · 0.9B</text>
+      <text class="ts" x="660" y="437" text-anchor="middle">layout + tables · 18–67 s</text>
+
+      <!-- collector -->
+      <rect class="bx-l" x="820" y="190" width="126" height="84" rx="8"/>
+      <text class="t" x="883" y="222" text-anchor="middle">Field</text>
+      <text class="t" x="883" y="238" text-anchor="middle">candidates</text>
+      <text class="ts" x="883" y="257" text-anchor="middle">A and B per field</text>
+
+      <!-- reader arrows -->
+      <path class="ln-b" d="M530,80 H904 V186" marker-end="url(#mb)"/>
+      <text class="tb" x="790" y="72">reader B</text>
+      <path class="ln-a" d="M760,158 H846 V186" marker-end="url(#ma)"/>
+      <text class="ta" x="772" y="150">reader A</text>
+      <path class="ln-a" d="M760,350 H846 V278" marker-end="url(#ma)"/>
+      <text class="ta" x="772" y="342">reader A</text>
+      <path class="ln-b" d="M760,424 H904 V278" marker-end="url(#mb)"/>
+      <text class="tb" x="772" y="416">reader B</text>
+    </svg>
+    </div>
+    <figcaption>Reader A is always PP-StructureV3 (fast, best table structure). Reader B is a <em>different</em> engine: the PDF's own text layer when it exists (free and exact for digits); on scans, VL-1.6 re-reads the rows whose checks fail (decided Sep 26; a full VL-1.6 read of every page stays available per request). Two passes of the same model are never used as a cross-check: in the ID-card tests they agreed on the same wrong numbers.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ FIGURE 2: VERIFYING ============ -->
+<section>
+  <h2>2 · Documents pipeline: two layers of checks per value</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 400" role="img" aria-label="Verification stage: candidates are normalised, compared across readers (layer 1), and checked against the document's arithmetic and checksums (layer 2). A per-field decision accepts the value, re-reads the page once with VL-1.6 when checks fail, or sends the value to review.">
+      <defs>
+        <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="nok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-ok" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="nw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-w" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="nd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-d" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <rect class="bx-l" x="20" y="160" width="130" height="72" rx="8"/>
+      <text class="t" x="85" y="191" text-anchor="middle">Field</text>
+      <text class="t" x="85" y="207" text-anchor="middle">candidates</text>
+      <path class="ln" d="M150,196 H176" marker-end="url(#n)"/>
+
+      <rect class="bx" x="180" y="160" width="160" height="72" rx="8"/>
+      <text class="t" x="260" y="186" text-anchor="middle">Normalise</text>
+      <text class="ts" x="260" y="204" text-anchor="middle">٠-٩ → 0-9 · ٬ ٫ · (1,250.00)</text>
+      <text class="ts" x="260" y="219" text-anchor="middle">columns found by header</text>
+      <path class="ln" d="M340,196 H366" marker-end="url(#n)"/>
+
+      <rect class="bx" x="370" y="160" width="160" height="72" rx="8"/>
+      <text class="t" x="450" y="186" text-anchor="middle">Layer 1 · agreement</text>
+      <text class="ts" x="450" y="204" text-anchor="middle">does A equal B?</text>
+      <text class="ts" x="450" y="219" text-anchor="middle">every field</text>
+      <path class="ln" d="M530,196 H556" marker-end="url(#n)"/>
+
+      <rect class="bx" x="560" y="160" width="170" height="72" rx="8"/>
+      <text class="t" x="645" y="186" text-anchor="middle">Layer 2 · document</text>
+      <text class="ts" x="645" y="204" text-anchor="middle">sums · VAT · running balance</text>
+      <text class="ts" x="645" y="219" text-anchor="middle">IBAN · VAT no. · dates</text>
+
+      <!-- independent evidence -->
+      <rect class="bx" x="560" y="40" width="170" height="54" rx="8"/>
+      <text class="t" x="645" y="62" text-anchor="middle">ZATCA QR code</text>
+      <text class="ts" x="645" y="80" text-anchor="middle">total + VAT, decoded by OpenCV</text>
+      <path class="ln-d" d="M645,94 V156" marker-end="url(#nd)"/>
+      <text class="ts" x="652" y="130">independent evidence</text>
+
+      <path class="ln" d="M730,196 H762" marker-end="url(#n)"/>
+      <polygon class="bx" points="820,150 878,196 820,242 762,196"/>
+      <text class="t" x="820" y="192" text-anchor="middle">Decide</text>
+      <text class="t" x="820" y="208" text-anchor="middle">per field</text>
+
+      <!-- accept -->
+      <path class="ln-ok" d="M820,150 V78 H866" marker-end="url(#nok)"/>
+      <rect class="bx-ok" x="870" y="50" width="112" height="56" rx="8"/>
+      <text class="tok" x="926" y="74" text-anchor="middle">✓ Accept</text>
+      <text class="ts" x="926" y="92" text-anchor="middle">value used as-is</text>
+      <text class="ts" x="828" y="122">agree + checks pass,</text>
+      <text class="ts" x="828" y="136">or checks pick one</text>
+
+      <!-- fallback loop -->
+      <path class="ln" d="M820,242 V330 H734" marker-end="url(#n)"/>
+      <text class="ts" x="828" y="286">checks fail,</text>
+      <text class="ts" x="828" y="300">page not re-read yet</text>
+      <rect class="bx-b" x="560" y="300" width="170" height="60" rx="8"/>
+      <text class="t" x="645" y="325" text-anchor="middle">Re-read page</text>
+      <text class="ts" x="645" y="343" text-anchor="middle">VL-1.6, once · 18–67 s</text>
+      <path class="ln-b" d="M560,330 H450 V236" marker-end="url(#n)"/>
+      <text class="tb" x="458" y="290">new reader B</text>
+
+      <!-- review -->
+      <path class="ln-w" d="M878,196 H926 V286" marker-end="url(#nw)"/>
+      <rect class="bx-w" x="870" y="290" width="112" height="70" rx="8"/>
+      <text class="tw" x="926" y="317" text-anchor="middle">⚠ Review</text>
+      <text class="ts" x="926" y="335" text-anchor="middle">both candidates</text>
+      <text class="ts" x="926" y="349" text-anchor="middle">shown to a person</text>
+      <text class="ts" x="920" y="240" text-anchor="end">still failing</text>
+    </svg>
+    </div>
+    <figcaption>Layer 1 catches anything one engine misreads, including fields with no arithmetic (dates, invoice numbers, names). Layer 2 catches errors both engines make together, and settles disagreements: when A and B differ, the value that makes the sums work wins. On a digital PDF, a failed check triggers one extra VL-1.6 read of that page; a scan already has VL-1.6 as reader B.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ DECISION TABLE ============ -->
+<section>
+  <h2>3 · Decision rule for each value</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Layer 1 · readers</th><th>Layer 2 · document checks</th><th>Decision</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>A = B</td><td>pass</td><td class="y">✓ accept</td><td>Row balance <span class="mono">20,907.85</span> read the same by both; balance chain holds</td></tr>
+      <tr><td>A ≠ B</td><td>exactly one candidate passes</td><td class="y">✓ accept that one</td><td>A reads <span class="mono">486.30</span>, B reads <span class="mono">486.80</span>; only 486.30 keeps the running balance</td></tr>
+      <tr><td>A ≠ B</td><td>neither or both pass</td><td class="m">⚠ review</td><td>Two descriptions of equal length, no arithmetic to decide</td></tr>
+      <tr><td>A = B</td><td>fail</td><td class="m">⚠ review + flag</td><td>Both engines agree, sums don't: a shared misread, or the document itself doesn't add up</td></tr>
+      <tr><td>A = B</td><td>a format rule applies</td><td class="y">✓ accept if format valid</td><td>Date must be a real date inside the statement period; IBAN must pass mod-97</td></tr>
+      <tr><td>A ≠ B</td><td>no arithmetic applies</td><td class="m">⚠ review</td><td>Invoice number <span class="mono">INV-2026-0457</span> vs <span class="mono">INV-2026-0451</span></td></tr>
+      <tr><td>A = B</td><td>no rule of any kind</td><td><strong>◐ agreed</strong></td><td>Seller name, an address, a label outside the standard list</td></tr>
+      <tr><td>A only</td><td>none (row passed its arithmetic, targeted coverage)</td><td><strong>◐ single_read</strong></td><td>The description on a scanned statement row whose balance holds</td></tr>
+      <tr><td>Eastern / Persian digits (٠-٩, ۰-۹)</td><td>any</td><td class="m">⚠ review unless arithmetic or QR confirms</td><td>Carried over from the ID-card tests, where ٥/٠ and ۴/۳ swaps got through agreement</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ COVERAGE ============ -->
+<section>
+  <h2>4 · Why two layers: what each one catches</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Error</th><th>Layer 1 · agreement</th><th>Layer 2 · arithmetic</th><th>Both</th></tr></thead>
+    <tbody>
+      <tr><td>One digit misread in an amount</td><td class="y">caught</td><td class="y">caught</td><td class="y">caught</td></tr>
+      <tr><td>Both engines misread the same digit</td><td class="n">missed</td><td class="y">caught</td><td class="y">caught</td></tr>
+      <tr><td>Row shifted into the wrong column (tilted photo)</td><td class="m">usually</td><td class="y">caught (balance breaks)</td><td class="y">caught</td></tr>
+      <tr><td>Quantity and unit price swapped (3 × 145.50 = 145.50 × 3)</td><td class="y">caught</td><td class="n">missed</td><td class="y">caught</td></tr>
+      <tr><td>Wrong date, invoice number, seller or description</td><td class="y">caught</td><td class="n">missed</td><td class="y">caught</td></tr>
+      <tr><td>Two missing rows whose amounts cancel</td><td class="y">caught</td><td class="m">can slip</td><td class="y">caught</td></tr>
+      <tr><td>The document itself doesn't add up</td><td class="n">missed</td><td class="y">flagged</td><td class="y">flagged</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ CHECKS PER DOC ============ -->
+<section>
+  <h2>5 · Layer 2 checks per document type</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Invoice <span class="ar muted">فاتورة ضريبية</span></h3>
+      <ul>
+        <li>Each line: quantity × unit price = amount</li>
+        <li>Sum of line amounts = subtotal</li>
+        <li>VAT = rate × taxable amount, rounded to the currency's minor unit: 15 % Saudi Arabia, 10 % Bahrain, 5 % UAE, 14 % Egypt</li>
+        <li>Subtotal + VAT = total</li>
+        <li>ZATCA QR (TLV, base64): tag 4 total with VAT, tag 5 VAT amount, tag 2 VAT number</li>
+        <li>Saudi VAT number: 15 digits, starts and ends with 3; UAE TRN: 15 digits, starts with 100</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Invoice · India GST</h3>
+      <ul>
+        <li>GSTIN: 15 characters (state code, PAN, entity number, Z) with a mod-36 check character</li>
+        <li>Seller's state = place of supply → CGST = SGST, each half the rate; otherwise IGST only</li>
+        <li>Taxable value × rate = tax per line; the rate is a slab in force on the invoice date (slabs changed 22 Sep 2025)</li>
+        <li>e-invoice QR: a JWT signed by the Invoice Registration Portal; GSTINs, invoice number and date, total, item count and IRN must match the page</li>
+        <li>UPI QR (<span class="mono">upi://pay?pa=…&amp;am=…</span>): payee and amount match; unsigned, so a second reader, not proof</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Receipt <span class="ar muted">فاتورة ضريبية مبسطة</span></h3>
+      <ul>
+        <li>Sum of item amounts = subtotal (or total when VAT is included)</li>
+        <li>VAT and total as for invoices</li>
+        <li>ZATCA QR on Saudi simplified tax invoices: total with VAT, VAT amount, seller VAT number</li>
+        <li>Not tested yet</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Bank statement <span class="ar muted">كشف حساب</span></h3>
+      <ul>
+        <li>Every row: previous balance − debit + credit = balance</li>
+        <li>First row ties to the opening balance, last row to the closing balance</li>
+        <li>Balance carried forward from page to page</li>
+        <li>Opening + Σ credits − Σ debits = closing</li>
+        <li>Dates in order and inside the statement period</li>
+        <li>IBAN check digits (ISO 13616, mod 97)</li>
+        <li>India: IFSC 4 letters + 0 + 6 characters; MICR 9 digits; a balance marked Dr is negative</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>ID card / passport <span class="ar muted">بطاقة هوية · جواز سفر</span></h3>
+      <ul>
+        <li>MRZ check digits, ICAO 9303 weights 7-3-1 (passport TD3 built; ID-card TD1 to build)</li>
+        <li>MRZ equals the printed zone: number, birth date, expiry, Latin name</li>
+        <li>Aadhaar: 12 digits, first 2–9, Verhoeff; the signed Secure QR must match the print</li>
+        <li>PAN <span class="mono">AAAAA9999A</span>; voter ID 3 letters + 7 digits; licence: state + RTO + issue year + 7 digits</li>
+        <li>Bahrain CPR: 9 digits, first 4 = birth YYMM (warning); check digit unpublished</li>
+        <li>Saudi ID / Iqama: 10 digits, starts with 1 or 2, Luhn</li>
+        <li>Emirates ID: 784-YYYY-NNNNNNN-C (check digit unpublished: warning only)</li>
+        <li>Egypt: 14 digits with century, birth date and governorate built in</li>
+        <li>Real dates; birth in the past; issue before expiry; expired is flagged</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPONENTS ============ -->
+<section>
+  <h2>6 · Components, sizes and cost</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Component</th><th>Role</th><th>Size</th><th>Time per page (RTX 2060 SUPER)</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pa">PP-StructureV3</span></td><td>Reader A for every document: layout and table structure; its text is read by PP-OCRv5</td><td>9 models, ~950 MB, each &lt; 0.2B · holds 1.0–1.3 GB</td><td class="mono">0.8–1.0 s image · 3–6 s at 300 dpi</td></tr>
+      <tr><td>PP-OCRv5</td><td>The text reader inside PP-StructureV3 (<span class="mono">PP-OCRv5_server_det</span> + <span class="mono">arabic_PP-OCRv5_mobile_rec</span>); on ID cards it reads the MRZ and re-reads numbers</td><td>~90 MB · holds 0.1 GB</td><td class="mono">0.1–0.4 s per pass</td></tr>
+      <tr><td><span class="pill pb">VL-1.6</span></td><td>Reads ID-card text; re-reads document rows whose checks fail</td><td>0.9B · holds 2.8 GB in float16 (3.7 GB float32)</td><td class="mono">2–4 s per card · 18 s (8 rows) · 67 s (40 rows)</td></tr>
+      <tr><td><span class="pill pb">PDF text layer</span></td><td>Reader B for digital PDFs (pypdfium2)</td><td>library</td><td class="mono">&lt; 0.1 s</td></tr>
+      <tr><td>OpenCV</td><td>Deskew photos; decode ZATCA QR</td><td>library</td><td class="mono">~0.1 s</td></tr>
+      <tr><td>Rules</td><td>Normalise, map columns by header, run layer 1 and 2, decide</td><td>Python</td><td class="mono">&lt; 0.1 s</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Measured on a 40-row statement: digital PDF about 6 s per page (plus a VL-1.6 re-read when a page fails its checks); scanned page 20–70 s depending on how much text it holds. Re-reading only the regions the checks could not confirm, instead of whole pages, is the main speed lever; it needs measuring.</p>
+  <h3>GPU memory and lazy loading (measured Sep 26)</h3>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Engine</th><th>Load + first call</th><th>Later calls</th><th>Holds</th><th>Peak</th></tr></thead>
+    <tbody>
+      <tr><td>PP-OCRv5</td><td class="mono">2.7 s + 0.4 s</td><td class="mono">0.1 s per pass</td><td class="mono">0.1 GB</td><td class="mono">0.6 GB</td></tr>
+      <tr><td>PP-StructureV3</td><td class="mono">17.6 s + 8.2 s</td><td class="mono">3.0 s per 300 dpi page</td><td class="mono">1.0–1.3 GB</td><td class="mono">5.4 GB on a 300 dpi page</td></tr>
+      <tr><td>VL-1.6 float32 (PaddleX default: no bfloat16 on this GPU)</td><td class="mono">1.7 s + 7.3 s</td><td class="mono">2.3 s per card</td><td class="mono">3.7 GB</td><td class="n">8.1 GB while loading</td></tr>
+      <tr><td>VL-1.6 float16</td><td class="mono">5.6 s</td><td class="mono">about the same</td><td class="mono">2.8 GB</td><td class="mono">6.1 GB while loading</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="steps">
+    <li><strong>Load on first use</strong> (<span class="mono">Engines</span> in <span class="mono">ocr_lab.py</span>). A documents-only run never loads VL-1.6, so a 300 dpi page peaks at 5.4 GB and fits the 8 GB card. <span class="mono">unload()</span> / <span class="mono">unload_idle()</span> free a model in 0.2 s; reloading costs ~7 s (VL-1.6) or ~26 s (PP-StructureV3). Production preloads what the machine serves.</li>
+    <li><strong>VL-1.6 in float16</strong>: holds 2.8 GB instead of 3.7 GB; on all 208 Test C cards it accepted exactly the same numbers (235 correct, 0 wrong), word recall 0.833 vs 0.831; median 3.4 s per card vs 2.8 s.</li>
+    <li><strong>One PP-OCRv5 copy</strong> for <span class="mono">ar</span>, <span class="mono">fa</span>, <span class="mono">ps</span>, <span class="mono">ug</span>, <span class="mono">ur</span>: they load the same two models (it was one copy per language code).</li>
+    <li><strong>Release Paddle's cache after each heavy call</strong>: otherwise VL-1.6's load spike stays reserved (~10 GB on an 8 GB card) and every request spills into system RAM (cards 6.6 s median instead of 3.0–3.5 s; one hung for 10+ minutes).</li>
+  </ol>
+  <p class="muted">Everything loaded now holds 4.1 GB (was 8.2 GB with 5.6 GB spilled). Per API: the ID pipeline fits with room (peak 3.8 GB per card); the documents pipeline with VL-1.6 loaded peaks at ~8.2 GB on a 300 dpi page, just over the card (5.5 s instead of 3 s), and so does combined mode (8.3 GB). 150/200 dpi or a smaller detector size dropped digits, so the fix is a 12 GB+ GPU for the Documents API in split mode; on 8 GB, VL-1.6 stays unloaded until a scanned row fails its checks. Keep the NVIDIA driver's sysmem fallback on for the 8 GB card (a brief overflow slows down instead of crashing) with per-request time budgets; on a 12 GB+ GPU set <em>Prefer No Sysmem Fallback</em>.</p>
+</section>
+
+<!-- ============ OUTPUT ============ -->
+<section>
+  <h2>7 · Output: every value carries its evidence</h2>
+<pre class="json">{
+  <span class="jk">"doc_type"</span>: "bank_statement",  <span class="jk">"pages"</span>: 1,  <span class="jk">"input"</span>: "scan",
+  <span class="jk">"iban"</span>:    { "value": "SA4420000001234567891234", "status": <span class="jok">"verified"</span>, "evidence": ["A=B", "mod97"] },
+  <span class="jk">"opening"</span>: { "value": "12500.00", "status": <span class="jok">"verified"</span>, "evidence": ["A=B", "row1_ties"] },
+  <span class="jk">"rows"</span>: [
+    { "date": "2026-09-07", "desc": "شراء - بنده", "debit": "486.30", "credit": null, "balance": "18921.55",
+      "status": <span class="jok">"verified"</span>, "evidence": ["A≠B on debit", "balance_chain picks A"] },
+    { "date": "2026-09-10", "desc": "إيداع نقدي", "debit": null, "credit": "2000.00", "balance": "20921.55",
+      "status": <span class="jok">"verified"</span>, "evidence": ["A=B", "balance_chain"] }
+  ],
+  <span class="jk">"closing"</span>: { "value": "20026.54", "status": <span class="jok">"verified"</span>, "evidence": ["A=B", "totals_reconcile"] },
+  <span class="jk">"review"</span>:  [ { "field": "rows[3].desc", "A": "تحويل إلى أحمد منصور", "B": "تجويل إلى أحمد منصور", "status": <span class="jw">"review"</span> } ]
+}</pre>
+  <p class="muted">Statuses: <span class="mono">verified</span> (both layers) · <span class="mono">agreed</span> (two readers, no rule exists) · <span class="mono">single_read</span> (one reader, targeted coverage) · <span class="mono">review</span>. Every value also carries <span class="mono">key</span> (standard name, or null) and <span class="mono">label</span> (as printed). The document is <span class="mono">verified</span> when no value is <span class="mono">review</span> and every amount is <span class="mono">verified</span>.</p>
+</section>
+
+<!-- ============ EVERY FIELD ============ -->
+<section>
+  <h2>8 · Documents pipeline: every field on the page</h2>
+  <p>The Documents API returns everything printed, not a fixed list. A value is <span class="mono">verified</span> only when a rule checks it; a value no rule covers is at best <span class="mono">agreed</span> (two readers read the same), and each consuming project decides whether that is enough.</p>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Part</th><th>Holds</th><th>Found by</th><th>Best status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">fields</td><td>Standard fields with fixed names, one list per document type</td><td>Label words in Arabic, English and Hindi, plus position (seller block, totals block)</td><td class="y">verified</td></tr>
+      <tr><td class="mono">other_fields</td><td>Every other label–value pair, with the label as printed</td><td>The pairing rules below</td><td>agreed</td></tr>
+      <tr><td class="mono">tables</td><td>Every table, row and column; the header as printed; a standard role per column when one fits</td><td>PP-StructureV3; statement tables joined across pages</td><td class="y">verified (numbers in rows that pass)</td></tr>
+      <tr><td class="mono">codes</td><td>Every QR code and barcode, decoded: ZATCA, India e-invoice, UPI, links</td><td>zxing-cpp or OpenCV on the CPU</td><td class="y">verified when signed</td></tr>
+      <tr><td class="mono">text</td><td>Reading-order text per page (<span class="mono">include=text</span>)</td><td>PP-StructureV3</td><td class="muted">not checked</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card">
+      <h3>Standard fields · invoice</h3>
+      <p class="muted">From EN 16931 (which UBL 2.1 and ZATCA follow) and India's GST e-invoice schema (INV-01)</p>
+      <ul>
+        <li>Document: number, type, issue and due dates, currency, order and contract references</li>
+        <li>Seller and buyer: name, address, VAT number, TRN, GSTIN, PAN, commercial registration</li>
+        <li>Delivery and place of supply; payment terms, bank, IBAN, UPI ID</li>
+        <li>Totals: line total, discounts, charges, tax per rate (VAT, CGST, SGST, IGST, cess), rounding, total, paid, due</li>
+        <li>E-invoice: IRN, acknowledgement number and date</li>
+        <li>Line columns: description, item or HSN/SAC code, quantity, unit, unit price, discount, net amount, tax rate and amount, line total</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Standard fields · receipt and statement</h3>
+      <ul>
+        <li>Receipt: the invoice list plus merchant, branch, receipt number, date and time, cashier, terminal, tendered, change, payment method, card brand and last 4 digits, approval code</li>
+        <li>Statement (ISO 20022 camt.053): bank, branch, SWIFT/BIC, IFSC, MICR, account holder and address, account number, IBAN, account type, currency, period, opening and closing balance, totals</li>
+        <li>Transactions: date, value date, description, reference, cheque number, debit, credit, balance</li>
+        <li>Any other column is kept under its printed header</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Pairing labels with values (not built)</h3>
+      <ol class="steps">
+        <li>Split a line at <span class="mono">:</span>, <span class="mono">-</span> or <span class="mono">#</span></li>
+        <li>A lone label takes the nearest text in reading direction: right in English and Hindi, left in Arabic; else the line below</li>
+        <li>Bilingual labels share one value</li>
+        <li>A two-column table of labels becomes pairs</li>
+        <li>Labels map to standard fields by word lists (Arabic, English, Hindi); unmatched labels keep their printed text</li>
+        <li>Anything unpaired stays in <span class="mono">text</span></li>
+      </ol>
+      <p class="muted">Rules, not a model: VL-1.6 doesn't follow "list every field" instructions, and a general small vision-language model would cost GPU memory and can invent values.</p>
+    </div>
+    <div class="card">
+      <h3>Bank statements (India)</h3>
+      <ul>
+        <li>No bank uses the same layout; header fields (holder, account number, IFSC, MICR, branch, period, opening/closing balance) go through the same generic table + pairing path as any document</li>
+        <li>Each transaction row also gets a rule-based <span class="mono">channel</span> tag (<span class="mono">upi</span>/<span class="mono">neft</span>/<span class="mono">rtgs</span>/<span class="mono">imps</span>/<span class="mono">nach</span>/<span class="mono">cheque</span>/<span class="mono">atm</span>/<span class="mono">pos</span>/…) parsed from the narration, plus VPA, UTR, RRN or counterparty when present</li>
+        <li>New check: opening balance + Σcredits − Σdebits = closing balance; a mismatch sends the whole statement to review</li>
+        <li>Password-protected e-statements rejected like e-Aadhaar and e-PAN PDFs — caller supplies the password</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Invoices (India, GST)</h3>
+      <ul>
+        <li>Classified into a subtype (tax invoice, bill of supply, credit/debit note, export under LUT/bond, reverse charge) before GST checks run, so a bill of supply isn't flagged review for missing CGST/SGST</li>
+        <li>Two QR types in <span class="mono">codes</span>: signed <span class="mono">irn_qr</span> (IRP JWT) and, for ≥ ₹500 crore sellers on B2C invoices, unsigned <span class="mono">b2c_dynamic_qr</span> (a UPI link, second reader only)</li>
+        <li>HSN/SAC checked against a static prefix table for a valid 4/6/8-digit code; the turnover-based minimum digit count is informational only</li>
+        <li><span class="mono">eway_bill_no</span>, when printed, extracted as a plain reference — no public check digit</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Value</th><th>What varies</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Amounts</td><td>Indian grouping <span class="mono">1,23,456.78</span>; Arabic separators <span class="ar">١٬٢٣٤٫٥٦</span>; <span class="mono">(120.00)</span>, <span class="mono">120.00-</span>, <span class="mono">120.00 Dr</span>; ₹, <span class="ar">ر.س</span>, <span class="ar">د.ب</span>, BD, AED</td><td>Map Eastern digits, drop grouping, take the sign from brackets, a minus or Dr/Cr; return as a string</td></tr>
+      <tr><td>Decimal places</td><td>3 for BHD, KWD, OMR, JOD; 2 for INR, SAR, AED, EGP</td><td>Arithmetic tolerance: half a minor unit per step, per currency (ISO 4217)</td></tr>
+      <tr><td>Dates</td><td>DD/MM/YYYY; DD-MMM-YY; Arabic and Hindi month names; Hijri</td><td>Day–month order from the country, never guessed; Hijri converted (Umm al-Qura), both returned</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Second reader for values no rule covers: on digital PDFs the text layer reads everything; on scans VL-1.6 re-reads every non-table block (header, parties, totals, footer; usually 3–8 per page) and every row whose arithmetic fails. Other text in passing rows, mostly descriptions, is <span class="mono">single_read</span> unless <span class="mono">coverage=full</span>. The time cost of the extra blocks is not measured yet.</p>
+</section>
+
+<!-- ============ EVIDENCE ============ -->
+<section>
+  <h2>9 · Documents pipeline: evidence so far</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Engine · input</th><th>Invoice cells</th><th>Invoice sums</th><th>Statement cells</th><th>Balance chain</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>VL-1.6 · image / photo</td><td class="y">12/12</td><td class="y">pass</td><td class="y">32/32</td><td class="y">8/8</td><td class="mono">16–22 s</td></tr>
+      <tr><td>PP-StructureV3 · image</td><td class="y">12/12</td><td class="y">pass</td><td class="y">32/32</td><td class="y">8/8</td><td class="mono">0.8 s</td></tr>
+      <tr><td>PP-StructureV3 · PDF, built-in input</td><td class="y">12/12</td><td class="y">pass</td><td class="y">32/32</td><td class="y">8/8</td><td class="mono">1.0 s</td></tr>
+      <tr><td>PP-StructureV3 · PDF rendered at 300 dpi</td><td class="y">12/12</td><td class="y">pass</td><td class="y">32/32</td><td class="y">8/8</td><td class="mono">3.7 s</td></tr>
+      <tr><td>PP-StructureV3 · tilted photo</td><td class="n">0/12</td><td class="n">fail</td><td class="n">0/32</td><td class="n">0/8</td><td class="mono">0.8 s</td></tr>
+      <tr><td>PP-StructureV3 · photo straightened</td><td class="y">12/12</td><td class="y">pass</td><td class="y">32/32</td><td class="y">8/8</td><td class="mono">0.8 s</td></tr>
+      <tr><td>PDF text layer only</td><td class="m">amounts 11/11, no table</td><td class="muted">n/a</td><td class="m">amounts 16/16, debit/credit lost</td><td class="muted">n/a</td><td class="mono">&lt; 0.1 s</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">The built-in PDF input dropped a digit from the VAT number (<span class="mono">300123456700003 → 30012345670003</span>), which is why pages are rendered at 300 dpi instead. The tilted photo read every number but put them in the wrong rows; only the balance check noticed. Arabic in the PDF text layer comes out partly reversed, so layer 1 compares Arabic text reversal-tolerantly and uses the text layer mainly for digits and Latin fields.</p>
+</section>
+
+<!-- ============ ID CARDS ============ -->
+<section>
+  <h2>10 · ID pipeline (ID API): ID cards and passports</h2>
+  <p>Same rule as documents: two <em>different</em> models must agree, and the card must agree with itself. Cards have no sums, so layer 2 comes from the card's own codes: MRZ check digits, ID-number rules and dates. The reading part is <span class="mono">read_card()</span> in <span class="mono">arabic_lab.py</span>, tested; card finding and named fields are designed, not built.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 340" role="img" aria-label="ID card path: the card image is found and straightened, read by VL-1.6, by PP-OCRv5 with lines stretched 2.0 times and by stock PP-OCRv5 for the MRZ; fields are mapped by label; layer 1 compares VL-1.6 with PP-OCRv5 x2.0, layer 2 checks the MRZ, ID-number rules and dates; each value is verified or sent to review.">
+      <defs>
+        <marker id="q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="qok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-ok" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="qw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-w" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <rect class="bx" x="20" y="130" width="130" height="60" rx="8"/>
+      <text class="t" x="85" y="156" text-anchor="middle">Card image</text>
+      <text class="ts" x="85" y="174" text-anchor="middle">front, back · photo, scan</text>
+      <path class="ln" d="M150,160 H171" marker-end="url(#q)"/>
+
+      <rect class="bx-n" x="175" y="130" width="140" height="60" rx="8"/>
+      <text class="t" x="245" y="156" text-anchor="middle">Find card</text>
+      <text class="ts" x="245" y="174" text-anchor="middle">crop · rotate · flatten</text>
+      <path class="ln" d="M315,160 H351" marker-end="url(#q)"/>
+      <path class="ln" d="M335,160 V68 H351" marker-end="url(#q)"/>
+      <path class="ln" d="M335,160 V252 H351" marker-end="url(#q)"/>
+
+      <rect class="bx-b" x="355" y="40" width="180" height="56" rx="8"/>
+      <text class="t" x="445" y="63" text-anchor="middle">VL-1.6 · 0.9B</text>
+      <text class="ts" x="445" y="81" text-anchor="middle">text · capped at 256 tokens</text>
+      <rect class="bx-a" x="355" y="132" width="180" height="56" rx="8"/>
+      <text class="t" x="445" y="155" text-anchor="middle">PP-OCRv5 · lines ×2.0</text>
+      <text class="ts" x="445" y="173" text-anchor="middle">numbers re-read</text>
+      <rect class="bx" x="355" y="224" width="180" height="56" rx="8"/>
+      <text class="t" x="445" y="247" text-anchor="middle">PP-OCRv5 · stock</text>
+      <text class="ts" x="445" y="265" text-anchor="middle">MRZ lines (39/40 valid)</text>
+
+      <path class="ln-b" d="M535,68 H581" marker-end="url(#q)"/>
+      <text class="tb" x="558" y="60" text-anchor="middle">text</text>
+      <path class="ln-a" d="M535,160 H581" marker-end="url(#q)"/>
+      <text class="ta" x="558" y="152" text-anchor="middle">nums</text>
+      <path class="ln" d="M535,252 H581" marker-end="url(#q)"/>
+      <text class="ts" x="558" y="244" text-anchor="middle">MRZ</text>
+
+      <rect class="bx-n" x="585" y="40" width="170" height="56" rx="8"/>
+      <text class="t" x="670" y="63" text-anchor="middle">Fields by label</text>
+      <text class="ts" x="670" y="81" text-anchor="middle"><tspan class="ar">الاسم</tspan> / Name · ID no. · dates</text>
+      <path class="ln" d="M670,96 V128" marker-end="url(#q)"/>
+      <rect class="bx" x="585" y="132" width="170" height="56" rx="8"/>
+      <text class="t" x="670" y="155" text-anchor="middle">Layer 1 · agreement</text>
+      <text class="ts" x="670" y="173" text-anchor="middle">VL-1.6 = PP ×2.0 ?</text>
+      <path class="ln" d="M670,188 V220" marker-end="url(#q)"/>
+      <rect class="bx" x="585" y="224" width="170" height="56" rx="8"/>
+      <text class="t" x="670" y="247" text-anchor="middle">Layer 2 · card codes</text>
+      <text class="ts" x="670" y="265" text-anchor="middle">MRZ · ID-number rule · dates</text>
+      <path class="ln" d="M755,252 H763" marker-end="url(#q)"/>
+
+      <polygon class="bx" points="825,210 883,252 825,294 767,252"/>
+      <text class="t" x="825" y="248" text-anchor="middle">Decide</text>
+      <text class="t" x="825" y="264" text-anchor="middle">per value</text>
+
+      <path class="ln-ok" d="M825,210 V120 H891" marker-end="url(#qok)"/>
+      <rect class="bx-ok" x="895" y="92" width="95" height="56" rx="8"/>
+      <text class="tok" x="942" y="116" text-anchor="middle">✓ verified</text>
+      <text class="ts" x="942" y="134" text-anchor="middle">both layers</text>
+      <text class="ts" x="833" y="176">agree, or MRZ</text>
+      <text class="ts" x="833" y="190">confirms</text>
+
+      <path class="ln-w" d="M883,252 H891" marker-end="url(#qw)"/>
+      <rect class="bx-w" x="895" y="224" width="95" height="56" rx="8"/>
+      <text class="tw" x="942" y="248" text-anchor="middle">⚠ review</text>
+      <text class="ts" x="942" y="266" text-anchor="middle">candidates shown</text>
+      <text class="ts" x="990" y="300" text-anchor="end">disagree, check fails,</text>
+      <text class="ts" x="990" y="314" text-anchor="end">or Eastern digits</text>
+
+      <rect class="bx-n" x="20" y="300" width="34" height="18" rx="4"/>
+      <text class="ts" x="64" y="313">designed, not built yet · solid boxes are in read_card(), tested on Tests A–C</text>
+    </svg>
+    </div>
+    <figcaption>A number is verified only when VL-1.6 and the widened PP-OCRv5 pass agree (two different models), or a check-digit-valid MRZ confirms it. The stock PP-OCRv5 pass reads the MRZ because VL-1.6 never produced a valid one (0/40). Numbers written in Eastern or Persian digits go to review unless the MRZ confirms them.</figcaption>
+  </figure>
+
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Test</th><th>Images</th><th>Accepted automatically</th><th>Wrong</th></tr></thead>
+    <tbody>
+      <tr><td>B · first held-out, old rule</td><td class="mono">208</td><td class="mono">214 / 416</td><td class="n">3</td></tr>
+      <tr><td>C · second held-out, old rule</td><td class="mono">208</td><td class="mono">213 / 416</td><td class="n">7</td></tr>
+      <tr><td>C · revised <span class="mono">read_card()</span></td><td class="mono">208</td><td class="mono">235 / 416 (56.5 %)</td><td class="y">0 · 95 % bound 1.3 %</td></tr>
+      <tr><td>C re-run · lazy float16 engine (Sep 26)</td><td class="mono">208</td><td class="mono">235 / 416, identical accepted numbers on 208/208</td><td class="y">0</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>By card type (Test C)</h3>
+      <ul>
+        <li>Passport, Arabic + French: 100 %, every number confirmed by the MRZ</li>
+        <li>Arabic + English 85 % · Arabic ID 79 % · Uyghur 75 %</li>
+        <li>Eastern digits (Egypt), Persian, Pashto: 0 %, all to review by design</li>
+        <li>Clean, blur, low-res, photo-style: 53–59 %, 0 wrong in each</li>
+        <li>Speed: 2.8 s median in Test C (float32); 3.4 s median, 5.3 s p90, 11.4 s worst with the float16 engine, peak GPU 3.8 GB</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Not built or not tested yet</h3>
+      <ul>
+        <li>Real phone photos and scans of real cards (none tested)</li>
+        <li>Indian and Bahraini cards: none tested; no Indian-script reads, no Aadhaar QR decoding yet</li>
+        <li>Finding the card in a larger photo; rotation; the back side</li>
+        <li>Named fields: <span class="mono">read_card()</span> returns text and numbers, not fields</li>
+        <li>TD1 MRZ; Saudi, UAE and Egyptian number rules; date checks</li>
+        <li>Eastern-digit rule per number, not per card (a stray digit sent 4 of 136 Western-digit cards to review)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted">Out of scope: proving a card is genuine, face matching and liveness. The service checks readings, not identities.</p>
+</section>
+
+<!-- ============ ID FIRST COUNTRIES ============ -->
+<section>
+  <h2>11 · ID pipeline: first countries (India first; Bahrain, Arabic phase 2)</h2>
+  <p>12 document types in three country packs. Every ID number and date on Indian and Bahraini cards is printed in Western digits, the case that had 0 wrong in Test C; the new risks are Indian-script text and real card layouts, neither tested yet. A country pack is data, not code: label words, one template per document type, the number rules, and the second-reader model for each script.</p>
+  <p class="muted"><strong>First release (decided Sep 27): India only.</strong> The five India types plus generic <span class="mono">passport</span> ship first; Bahrain and the Arabic set are designed the same way but move to a second phase — no pipeline change needed, just real cards to validate against.</p>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Pack</th><th>Document · <span class="mono">document_type</span></th><th>Layer 2 check</th><th>Extra source</th></tr></thead>
+    <tbody>
+      <tr><td>India</td><td>Aadhaar · <span class="mono">in_aadhaar</span></td><td>12 digits, first 2–9, Verhoeff check digit</td><td>Secure QR signed by UIDAI</td></tr>
+      <tr><td>India</td><td>PAN · <span class="mono">in_pan</span></td><td><span class="mono">AAAAA9999A</span>; 4th letter P; 5th = surname initial (warning)</td><td>none</td></tr>
+      <tr><td>India</td><td>Voter ID · <span class="mono">in_voter_id</span></td><td>3 letters + 7 digits (older formats: warning)</td><td>none</td></tr>
+      <tr><td>India</td><td>Driving licence · <span class="mono">in_driving_licence</span></td><td>State code + RTO code + issue year + 7 digits</td><td>QR on newer cards, not decoded</td></tr>
+      <tr><td>India</td><td>Passport · <span class="mono">in_passport</span></td><td>TD3 MRZ check digits</td><td>MRZ</td></tr>
+      <tr><td>Bahrain</td><td>Identity card · <span class="mono">bh_identity_card</span></td><td>CPR: 9 digits, first 4 = birth YYMM (warning); check digit unpublished</td><td>MRZ if present (to confirm)</td></tr>
+      <tr><td>Bahrain</td><td>Passport · <span class="mono">bh_passport</span></td><td>TD3 MRZ check digits</td><td>MRZ</td></tr>
+      <tr><td>Arabic</td><td>Saudi ID and Iqama · <span class="mono">sa_national_id</span>, <span class="mono">sa_iqama</span></td><td>10 digits, starts with 1 or 2, Luhn</td><td>none</td></tr>
+      <tr><td>Arabic</td><td>Emirates ID · <span class="mono">ae_emirates_id</span></td><td><span class="mono">784-YYYY-NNNNNNN-C</span> (check digit: warning only)</td><td>TD1 MRZ</td></tr>
+      <tr><td>Arabic</td><td>Egyptian ID · <span class="mono">eg_national_id</span></td><td>14-digit structure, embedded birth date</td><td>none</td></tr>
+      <tr><td>Any</td><td>Passport · <span class="mono">passport</span></td><td>TD3 MRZ check digits</td><td>MRZ</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card">
+      <h3>Readers per script</h3>
+      <ul>
+        <li>Latin and Western digits (every Indian and Bahraini number): VL-1.6 + <span class="mono">en_PP-OCRv5_mobile_rec</span> at 2.0×, the Test C path</li>
+        <li>Arabic: <span class="mono">arabic_PP-OCRv5_mobile_rec</span>, tested (word recall 0.83)</li>
+        <li>Devanagari (Hindi, Marathi), Tamil, Telugu: PP-OCRv5 models; Kannada: a PP-OCRv3 model; all untested</li>
+        <li>Bengali, Gujarati, Malayalam, Punjabi, Odia: no second reader in PaddleOCR, always review</li>
+        <li>The English name is the name of record; a local-script name never holds back a card. Each extra model holds about 0.1 GB</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Aadhaar Secure QR</h3>
+      <ul>
+        <li>Decoded on the CPU: decimal → bytes → gunzip → fields split on byte 255</li>
+        <li>Indicator, reference ID (last 4 digits + timestamp), name, birth date, gender, 11 address parts, photo, 256-byte signature</li>
+        <li>Signature checked offline against UIDAI's certificate</li>
+        <li>Print = QR → <span class="mono">verified</span> by <span class="mono">aadhaar_qr</span>; print ≠ signed QR → review + <span class="mono">qr_mismatch</span></li>
+        <li>The QR photo is never returned; the old unsigned XML QR counts as a second reader only</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Handling rules</h3>
+      <ul>
+        <li>Aadhaar masked by default (<span class="mono">XXXX XXXX 1234</span>); the full number only with scope <span class="mono">id:aadhaar_full</span>; legal check before go-live</li>
+        <li>Religion, blood group and similar only with <span class="mono">include=sensitive</span></li>
+        <li>Bahrain: two card generations (an ICAO-aligned card from 2025); printed fields and MRZ confirmed on 10+ real cards of each</li>
+        <li><span class="mono">auto</span>: the MRZ, then anchor words (आधार, INCOME TAX DEPARTMENT, <span class="ar">مملكة البحرين</span> …), then number shapes</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Passport (India)</h3>
+      <ul>
+        <li>TD3 MRZ, two 44-character lines, ICAO-standard, 5 check digits; passport number = 1 letter + 7 digits</li>
+        <li>Optional demographic page: father/mother/spouse name, address, old passport number, file number</li>
+        <li>Newer books move the address onto a barcode read only by immigration systems; treated like the Aadhaar number — masked by default, a scope required to return it</li>
+        <li>2025 chip rollout doesn't touch this pipeline: the chip needs NFC, out of scope</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEXT ============ -->
+<section>
+  <h2>12 · Build and prove it</h2>
+  <ol class="steps">
+    <li><strong><span class="mono">doc_lab.py</span></strong>: <span class="mono">read_invoice()</span> and <span class="mono">read_statement()</span> implementing both layers, the decision rule and the JSON output above.</li>
+    <li><strong>Test set</strong>: about 40 invoices and 40 statements with varied layouts, Arabic/English, Eastern digits and multi-page statements, each as digital PDF, scan and photo, with real ZATCA QR codes; Indian GST invoices with the e-invoice QR; Bahraini VAT invoices in 3-decimal BHD.</li>
+    <li><strong>Every field</strong>: 30 documents labelled field by field; measure pairing precision and recall and how many values end verified, agreed, single_read and review.</li>
+    <li><strong>Planted errors</strong>: swapped quantity and price, shifted rows, a wrong date, a statement that genuinely doesn't balance. Each layer has to catch what the coverage table says it catches.</li>
+    <li><strong>Held-out run</strong>: fresh documents never used during design. Report accepted and correct, <strong>accepted but wrong (target 0)</strong>, review rate and seconds per page, with each layer's contribution shown separately.</li>
+    <li><strong>Real samples</strong>: 10–20 of your own invoices and statements before production.</li>
+    <li><strong>Done Sep 26</strong>: lazy <span class="mono">Engines</span> (load on first use, float16 VL-1.6, one PP-OCRv5 copy, cache release, unload); Test C re-run with it.</li>
+    <li><strong>ID cards, in parallel</strong>: first 20–30 real cards per pack (India, Bahrain, Arabic) with hand-typed values through today's <span class="mono">read_card()</span>; then <span class="mono">read_id()</span> with the three country packs, card finding, fields by label, TD1 MRZ, the number rules, Aadhaar Secure QR and masking, date checks and the per-number Eastern-digit rule; then Test D with synthetic Indian and Bahraini cards (the Nirmala UI font covers every Indian script), patterned backgrounds, glare and planted errors.</li>
+  </ol>
+</section>
+
+<footer>Engines: PaddleOCR 3.7 · PaddlePaddle 3.3.1 · CUDA 12.6 · RTX 2060 SUPER 8 GB · all installs under G:\program_file. Model limit: ≤ 2B parameters.</footer>
+</div>
+
+</body>
+</html>

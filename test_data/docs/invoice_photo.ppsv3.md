@@ -1,0 +1,4 @@
+شركةالنخبةللتجارةرT Iفاتورة ضريبيةVAT 300123456700الرقم الضريبيnvoie ٧-2026-0457 /رقم الفاتورةDate: 2026-09-14/ التاريخ
+
+
+<div style="text-align: center;"><html><body><table border="1"><tbody><tr><td>Description / الوصف</td><td>#</td><td colspan="2">Qالكمية</td><td></td><td></td></tr><tr><td>Ut Pri سعر الوحدة</td><td>ورق طباعة</td><td colspan="2">1</td><td>Amount / المجموع</td><td>10</td></tr><tr><td>25.00</td><td>حبر طابعة </td><td colspan="2">2</td><td>250.00</td><td>3</td></tr><tr><td>145.50</td><td>دباسة مكتبية</td><td colspan="2">3</td><td>436.50</td><td>5</td></tr><tr><td>18.75</td><td>ملفات بلاستيكية</td><td colspan="2">4</td><td>93.75</td><td>20</td></tr><tr><td>84.00</td><td colspan="2">المجموع قبلالضريبة</td><td colspan="3">864.25</td></tr><tr><td colspan="3" rowspan="3">129.64</td><td>Total AR) /الإجمالي</td><td colspan="2">993.89</td></tr><tr><td></td><td colspan="2"></td></tr><tr><td></td><td colspan="2"></td></tr></tbody></table></body></html></div>

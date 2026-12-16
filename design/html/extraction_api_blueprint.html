@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extraction API Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Naskh+Arabic:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F3F6F4; --surface:#FFFFFF; --ink:#17232A; --muted:#58686F; --rule:#D3DCD7; --tint:#E6EEE9;
+  --a:#2C5C9E; --a-tint:#E3ECF8; --b:#96561B; --b-tint:#F6EADD;
+  --ok:#1C7751; --ok-tint:#DDF0E6; --warn:#A8700F; --warn-tint:#F8EDD6; --bad:#B0372B; --bad-tint:#F7E1DE;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --ar:"Noto Naskh Arabic","Segoe UI","Tahoma",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10171A; --surface:#172126; --ink:#E3ECE8; --muted:#98A9A3; --rule:#2A3A40; --tint:#1B292E;
+    --a:#83AAE8; --a-tint:#1C2A3D; --b:#E2A15F; --b-tint:#35271A;
+    --ok:#4FC28F; --ok-tint:#173127; --warn:#E6B45A; --warn-tint:#352B17; --bad:#EE7D70; --bad-tint:#3A1F1C;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10171A; --surface:#172126; --ink:#E3ECE8; --muted:#98A9A3; --rule:#2A3A40; --tint:#1B292E;
+  --a:#83AAE8; --a-tint:#1C2A3D; --b:#E2A15F; --b-tint:#35271A;
+  --ok:#4FC28F; --ok-tint:#173127; --warn:#E6B45A; --warn-tint:#352B17; --bad:#EE7D70; --bad-tint:#3A1F1C;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-inline:20px;padding-block:28px 64px}
+.wrap{max-width:1040px;margin-inline:auto;display:grid;gap:46px}
+header{display:grid;gap:10px;max-width:780px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(30px,5vw,44px)/1.05 var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 24px/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--display);margin:0}
+p{margin:0;max-width:70ch}
+a{color:var(--a)}
+.lede{font-size:17px}
+.muted{color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.9em}
+section{display:grid;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:grid;gap:2px}
+.stat b{font:700 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+figure{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px;display:grid;gap:12px}
+.scroll{overflow-x:auto}
+figure svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink);font-family:var(--body)}
+figcaption{font-size:13.5px;color:var(--muted);max-width:82ch}
+.bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.bx-a{fill:var(--a-tint);stroke:var(--a);stroke-width:1.4}
+.bx-b{fill:var(--b-tint);stroke:var(--b);stroke-width:1.4}
+.bx-l{fill:var(--tint);stroke:var(--ink);stroke-width:1.2}
+.bx-ok{fill:var(--ok-tint);stroke:var(--ok);stroke-width:1.4}
+.zone{fill:none;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:7 5}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.3}
+.ln-a{fill:none;stroke:var(--a);stroke-width:1.7}
+.ln-b{fill:none;stroke:var(--b);stroke-width:1.7}
+.ln-d{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4}
+.mk{fill:var(--ink)} .mk-a{fill:var(--a)} .mk-b{fill:var(--b)} .mk-d{fill:var(--muted)}
+.t{fill:var(--ink);font-size:13px;font-weight:600}
+.ts{fill:var(--muted);font-size:11px}
+.tm{fill:var(--ink);font-size:11px;font-family:var(--mono)}
+.ta{fill:var(--a);font-size:11px;font-weight:600;font-family:var(--mono)}
+.tb{fill:var(--b);font-size:11px;font-weight:600;font-family:var(--mono)}
+.tz{fill:var(--ok);font-size:11.5px;font-weight:600;font-family:var(--mono)}
+.tw-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}
+th{font:600 12px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--tint)}
+td.y{color:var(--ok);font-weight:600} td.n{color:var(--bad);font-weight:600} td.m{color:var(--warn);font-weight:600}
+.verb{font:600 12px/1 var(--mono);padding:4px 7px;border-radius:5px;display:inline-block;min-width:52px;text-align:center}
+.get{background:var(--a-tint);color:var(--a)} .post{background:var(--ok-tint);color:var(--ok)} .gone{background:var(--tint);color:var(--muted);text-decoration:line-through}
+.tag{font:500 11.5px/1 var(--mono);padding:3px 7px;border-radius:999px;white-space:nowrap}
+.p1{background:var(--ok-tint);color:var(--ok)} .p2{background:var(--warn-tint);color:var(--warn)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.card ul,.card ol{margin:0;padding-left:18px;display:grid;gap:6px}
+pre.code{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;font:12.5px/1.55 var(--mono)}
+.cap{font:600 12px/1 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.k{color:var(--a)} .ok{color:var(--ok)} .w{color:var(--warn)} .c{color:var(--muted)}
+.ar{font-family:var(--ar)}
+.phase{display:grid;grid-template-columns:120px 1fr;gap:4px 18px;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.phase:last-child{border-bottom:0}
+.phase .when{font:600 13px/1.4 var(--mono);color:var(--muted)}
+.phase ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.exit{font-size:13.5px;color:var(--ok);margin-top:6px}
+.plan{background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+@media (max-width:560px){.phase{grid-template-columns:1fr}}
+footer{font-size:13px;color:var(--muted)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Blueprint v6 · two stateless extraction APIs · India first (Bahrain &amp; the Arabic set phase 2) · every field on invoices, receipts &amp; statements</span>
+  <h1>Extraction API Blueprint</h1>
+  <p class="lede">Two APIs on one platform. The <strong>ID API</strong> reads ID cards and passports with PP-OCRv5 + VL-1.6; the <strong>Documents API</strong> reads invoices, receipts and bank statements with PP-StructureV3 + VL-1.6. A file goes in, JSON comes out, and nothing stays behind: each project that calls an API stores what it needs in its own database.</p>
+  <p><strong>First release (decided Sep 27):</strong> both APIs ship <strong>India only</strong> first. The ID API reads five India document types (Aadhaar, PAN, voter ID, driving licence, passport) plus generic passport by MRZ; Bahrain and the Arabic set (Saudi Arabia, UAE, Egypt) are fully designed but move to a second phase. The Documents API returns every printed field for any document, with deep India-specific handling shipped first for <strong>bank statements</strong> (narration-channel tagging, balance reconciliation) and <strong>GST invoices</strong> (subtype classification, HSN validation, two QR types).</p>
+  <p class="muted">Extraction logic (two readers, two layers of checks per value): see the <a href="https://claude.ai/artifact/8WxubwtAL7p6xyxwxhZLnL">Dual-Check Document Reader</a> design.</p>
+</header>
+
+<section class="stats" aria-label="Key numbers">
+  <div class="stat"><b>2</b><span>extraction APIs: ID and Documents</span></div>
+  <div class="stat"><b>6</b><span>endpoints in total: 2 extraction, 4 shared</span></div>
+  <div class="stat"><b>0</b><span>bytes written to disk per request (tested)</span></div>
+  <div class="stat"><b>12</b><span>ID document types in the first release</span></div>
+  <div class="stat"><b>3.8 GB</b><span>peak GPU memory per ID card (VL-1.6 in float16)</span></div>
+</section>
+
+<!-- ============ TWO APIS ============ -->
+<section>
+  <h2>1 · Two APIs</h2>
+  <p>ID cards and business documents differ in size, speed, GPU needs and sensitivity, so each gets its own API on a shared platform.</p>
+  <div class="tw-wrap"><table>
+    <thead><tr><th></th><th>ID API</th><th>Documents API</th></tr></thead>
+    <tbody>
+      <tr><td>Endpoint</td><td class="mono">POST /v1/id/extract</td><td class="mono">POST /v1/documents/extract</td></tr>
+      <tr><td>Reads</td><td>12 ID document types from India, Bahrain and the Arabic set; any passport by its MRZ</td><td>Invoices, receipts, bank statements: every printed field, table and QR code</td></tr>
+      <tr><td>Input</td><td>Front and back image, or a 1–2 page PDF</td><td>Digital or scanned PDF, image, phone photo; up to 30 digital or 10 scanned pages</td></tr>
+      <tr><td>Engines</td><td>PP-OCRv5 + VL-1.6</td><td>PP-StructureV3 + VL-1.6 (plus the PDF text layer)</td></tr>
+      <tr><td>Two readers</td><td>VL-1.6 reads the text; PP-OCRv5 re-reads numbers with 2.0× wider lines and reads the MRZ</td><td>PP-StructureV3 reads every page; the text layer (digital pages) or VL-1.6 (rows that fail checks on scans) is the second reader</td></tr>
+      <tr><td>Layer 2 checks</td><td>MRZ check digits, ID-number rules (Verhoeff for Aadhaar), the signed Aadhaar QR, dates</td><td>Sums, VAT and GST, running balance, IBAN, GSTIN, ZATCA and India e-invoice QR</td></tr>
+      <tr><td>Output</td><td class="mono">id_document.v1</td><td class="mono">invoice.v1 · receipt.v1 · bank_statement.v1</td></tr>
+      <tr><td>Response</td><td>Plain JSON</td><td>Plain JSON, or an NDJSON stream for scans and long PDFs</td></tr>
+      <tr><td>Time</td><td class="mono">3.4 s median per side, 5.3 s p90 (Test C, 208 cards)</td><td class="mono">~6 s per digital page; scans 1–4 s per page + re-reads (to measure)</td></tr>
+      <tr><td>GPU memory (VL-1.6 float16)</td><td class="mono">holds 2.9 GB · peak 3.8 GB per card, 6.1 GB while loading</td><td class="mono">PP-StructureV3 holds 1.2 GB, peak 5.4 GB per 300 dpi page; with VL-1.6: holds 4.0 GB, peak ~8.2 GB</td></tr>
+      <tr><td>Data</td><td>Sensitive personal data</td><td>Financial data</td></tr>
+      <tr><td>Status</td><td class="y">Reading tested (Tests A–C, 0 wrong); fields and card finding not built</td><td class="m">Designed; 3 synthetic documents tested; engine not built</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card"><h3>Why two APIs</h3>
+      <ul>
+        <li><strong>No waiting behind long documents.</strong> An ID card takes ~3 s; a scanned statement can take minutes. Separate queues keep ID requests fast.</li>
+        <li><strong>Different GPU needs.</strong> The ID engines fit an 8 GB GPU with room; the Documents engines with VL-1.6 loaded peak at ~8.2 GB on a 300 dpi page, so they need the 12 GB GPU.</li>
+        <li><strong>Different data rules.</strong> ID data is sensitive: its own key scope, stricter logging, no face images, no raw output.</li>
+        <li><strong>Different contracts and limits.</strong> Two images and plain JSON, against up to 30 pages with streaming.</li>
+        <li><strong>Independent change.</strong> A new invoice rule ships without touching the ID path or its validation evidence.</li>
+      </ul></div>
+    <div class="card"><h3>What the split costs</h3>
+      <ul>
+        <li>Both APIs use VL-1.6. Two processes on one 8 GB GPU would each load it (2.8 GB each) and would not fit, so on one GPU both APIs run in <strong>one process sharing the engines</strong> (combined mode).</li>
+        <li>Callers choose the API; there is no cross-API <span class="mono">auto</span>. Each consuming flow already knows what it sends: onboarding sends IDs, accounting sends documents.</li>
+        <li>Two services to operate once the APIs run on separate GPUs (split mode).</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ ENDPOINTS ============ -->
+<section>
+  <h2>2 · The endpoints</h2>
+  <p>One extraction endpoint per API and four shared ones. The paths are the same in combined and split mode, so callers never change.</p>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Method</th><th>Path</th><th>API</th><th>What it does</th><th>Phase</th></tr></thead>
+    <tbody>
+      <tr><td><span class="verb post">POST</span></td><td class="mono">/v1/id/extract</td><td>ID</td><td>Front and back of an ID card or passport → <span class="mono">id_document.v1</span> as plain JSON on the same request.</td><td><span class="tag p1">MVP</span></td></tr>
+      <tr><td><span class="verb post">POST</span></td><td class="mono">/v1/documents/extract</td><td>Documents</td><td>An invoice, receipt or bank statement → <span class="mono">invoice.v1</span>, <span class="mono">receipt.v1</span> or <span class="mono">bank_statement.v1</span>. <span class="mono">Accept: application/json</span> → one JSON response; <span class="mono">Accept: application/x-ndjson</span> → a stream of events (accepted, page done, heartbeat, result).</td><td><span class="tag p1">MVP</span></td></tr>
+      <tr><td><span class="verb get">GET</span></td><td class="mono">/v1/schemas/{schema}</td><td>both</td><td>Versioned JSON Schemas (<span class="mono">id_document.v1</span>, <span class="mono">invoice.v1</span>, <span class="mono">receipt.v1</span>, <span class="mono">bank_statement.v1</span>). Static files shipped with the service, not stored data.</td><td><span class="tag p1">MVP</span></td></tr>
+      <tr><td><span class="verb get">GET</span></td><td class="mono">/health</td><td>both</td><td>Process is alive.</td><td><span class="tag p1">MVP</span></td></tr>
+      <tr><td><span class="verb get">GET</span></td><td class="mono">/ready</td><td>both</td><td>Per API: engines loaded, queue length and estimated wait. The load balancer sends traffic to the least-busy machine.</td><td><span class="tag p1">MVP</span></td></tr>
+      <tr><td><span class="verb get">GET</span></td><td class="mono">/metrics</td><td>both</td><td>Counts and timings per API (requests, seconds per unit, accept and review rates, errors). No document content.</td><td><span class="tag p2">Phase 3</span></td></tr>
+      <tr><td><span class="verb gone">GET</span></td><td class="mono muted">/v1/extractions/{id} · DELETE · list · corrections · webhooks</td><td></td><td class="muted">Removed. Each needs stored jobs or results. Webhooks are also dropped: without storage a failed delivery can't be retried, and the result would be lost.</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card"><span class="cap">POST /v1/id/extract · multipart</span>
+      <ul>
+        <li><span class="mono">front</span>: PNG, JPEG, TIFF, or a PDF of 1–2 pages (a 2-page PDF counts as front and back)</li>
+        <li><span class="mono">back</span>: image, optional</li>
+        <li><span class="mono">document_type</span>: <span class="mono">in_aadhaar</span>, <span class="mono">in_pan</span>, <span class="mono">in_voter_id</span>, <span class="mono">in_driving_licence</span>, <span class="mono">in_passport</span>, <span class="mono">bh_identity_card</span>, <span class="mono">bh_passport</span>, <span class="mono">sa_national_id</span>, <span class="mono">sa_iqama</span>, <span class="mono">ae_emirates_id</span>, <span class="mono">eg_national_id</span>, <span class="mono">passport</span>, <span class="mono">auto</span> (the MRZ, then anchor words such as आधार, INCOME TAX DEPARTMENT, <span class="ar">مملكة البحرين</span>, then number shapes)</li>
+        <li><span class="mono">country</span>: ISO 3166, optional (<span class="mono">IND</span>, <span class="mono">BHR</span>, <span class="mono">SAU</span>, <span class="mono">ARE</span>, <span class="mono">EGY</span>): limits <span class="mono">auto</span> to one country pack</li>
+        <li><span class="mono">client_reference</span>: echoed back · <span class="mono">include</span>: <span class="mono">crops</span> (text fields only, never a face), <span class="mono">sensitive</span> (religion, blood group; off by default)</li>
+        <li>An e-Aadhaar PDF is password-protected: the caller unlocks it first (encrypted PDFs are rejected)</li>
+      </ul></div>
+    <div class="card"><span class="cap">POST /v1/documents/extract · multipart</span>
+      <ul>
+        <li><span class="mono">file</span>: PDF, PNG, JPEG, TIFF (checked by magic bytes, not name)</li>
+        <li><span class="mono">document_type</span>: <span class="mono">invoice</span>, <span class="mono">receipt</span>, <span class="mono">bank_statement</span>, <span class="mono">auto</span> (keywords such as <span class="ar">فاتورة · كشف حساب · رصيد</span>, Tax Invoice, VAT, GSTIN, IBAN, IFSC, QR)</li>
+        <li><span class="mono">coverage</span>: <span class="mono">targeted</span> (default: VL-1.6 re-reads the non-table blocks and the rows whose checks fail) or <span class="mono">full</span> (VL-1.6 reads every scanned page; split mode only)</li>
+        <li><span class="mono">client_reference</span>: echoed back · <span class="mono">include</span>: <span class="mono">crops</span>, <span class="mono">text</span>, <span class="mono">raw</span></li>
+        <li><span class="mono">Accept</span>: <span class="mono">application/json</span> or <span class="mono">application/x-ndjson</span></li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section>
+  <h2>3 · Inside the service</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 410" role="img" aria-label="Combined mode: consuming projects call the ID API or the Documents API through an optional load balancer that routes by path. Inside one service process, each API validates its requests and puts them in its own in-memory queue. One GPU executor serves the ID queue first between document pages and holds PP-OCRv5, PP-StructureV3 and one shared VL-1.6, loaded on first use. The JSON goes back on the same connection; nothing is written to disk.">
+      <defs>
+        <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-a" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-b" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <!-- consuming projects -->
+      <rect class="bx" x="20" y="62" width="150" height="56" rx="8"/>
+      <text class="t" x="95" y="86" text-anchor="middle">Loan onboarding</text>
+      <text class="ts" x="95" y="104" text-anchor="middle">sends ID cards</text>
+      <rect class="bx" x="20" y="182" width="150" height="56" rx="8"/>
+      <text class="t" x="95" y="206" text-anchor="middle">Accounting app</text>
+      <text class="ts" x="95" y="224" text-anchor="middle">sends invoices, statements</text>
+      <rect class="bx" x="20" y="302" width="150" height="56" rx="8"/>
+      <text class="t" x="95" y="326" text-anchor="middle">Any other project</text>
+      <text class="ts" x="95" y="344" text-anchor="middle">own database · review UI</text>
+      <text class="ts" x="20" y="386">each project stores its own data</text>
+
+      <!-- load balancer -->
+      <rect class="bx-l" x="212" y="166" width="104" height="88" rx="8"/>
+      <text class="t" x="264" y="198" text-anchor="middle">Load</text>
+      <text class="t" x="264" y="214" text-anchor="middle">balancer</text>
+      <text class="ts" x="264" y="234" text-anchor="middle">routes by path</text>
+      <path class="ln-a" d="M170,90 H190 V194 H208" marker-end="url(#ma)"/>
+      <path class="ln-a" d="M170,210 H208" marker-end="url(#ma)"/>
+      <path class="ln-a" d="M170,330 H190 V226 H208" marker-end="url(#ma)"/>
+
+      <!-- no-storage zone -->
+      <rect class="zone" x="346" y="40" width="640" height="360" rx="12"/>
+      <text class="tz" x="362" y="388">EXTRACTION SERVICE · combined mode · one process per GPU · nothing written to disk</text>
+
+      <!-- routers -->
+      <rect class="bx-a" x="366" y="86" width="176" height="84" rx="8"/>
+      <text class="t" x="454" y="108" text-anchor="middle">ID API</text>
+      <text class="ts" x="454" y="124" text-anchor="middle">POST /v1/id/extract</text>
+      <text class="tm" x="380" y="146">scope id:extract</text>
+      <text class="tm" x="380" y="162">validate images</text>
+      <rect class="bx-a" x="366" y="248" width="176" height="84" rx="8"/>
+      <text class="t" x="454" y="270" text-anchor="middle">Documents API</text>
+      <text class="ts" x="454" y="286" text-anchor="middle">POST /v1/documents/extract</text>
+      <text class="tm" x="380" y="308">scope documents:extract</text>
+      <text class="tm" x="380" y="324">validate · count pages</text>
+      <path class="ln" d="M316,198 H336 V128 H362" marker-end="url(#m)"/>
+      <path class="ln" d="M316,222 H336 V290 H362" marker-end="url(#m)"/>
+
+      <!-- queues -->
+      <rect class="bx-l" x="574" y="100" width="144" height="56" rx="8"/>
+      <text class="t" x="646" y="124" text-anchor="middle">ID queue</text>
+      <text class="ts" x="646" y="142" text-anchor="middle">served first · max 60 s</text>
+      <rect class="bx-l" x="574" y="262" width="144" height="56" rx="8"/>
+      <text class="t" x="646" y="286" text-anchor="middle">Document queue</text>
+      <text class="ts" x="646" y="304" text-anchor="middle">max 5 min · cancel</text>
+      <path class="ln" d="M542,128 H570" marker-end="url(#m)"/>
+      <path class="ln" d="M542,290 H570" marker-end="url(#m)"/>
+
+      <!-- GPU executor -->
+      <rect class="bx-b" x="750" y="70" width="220" height="296" rx="8"/>
+      <text class="t" x="860" y="94" text-anchor="middle">GPU executor</text>
+      <text class="ts" x="860" y="110" text-anchor="middle">one unit at a time: a card side or a page</text>
+      <text class="tm" x="766" y="138">PP-OCRv5</text><text class="tm" x="954" y="138" text-anchor="end">0.1 GB</text>
+      <text class="tm" x="766" y="156">PP-StructureV3</text><text class="tm" x="954" y="156" text-anchor="end">1.2 GB</text>
+      <text class="tm" x="766" y="174">VL-1.6 (shared)</text><text class="tm" x="954" y="174" text-anchor="end">2.8 GB</text>
+      <text class="tm" x="766" y="204">ID first between pages</text>
+      <text class="tm" x="766" y="222">load on first use (testing)</text>
+      <text class="tm" x="766" y="240">preload (production)</text>
+      <text class="tm" x="766" y="258">free GPU cache after calls</text>
+      <text class="tm" x="766" y="276">unload when idle</text>
+      <text class="ts" x="766" y="312">holds 4.1 GB of 8 GB</text>
+      <text class="ts" x="766" y="328">300 dpi page peaks 8.3 GB</text>
+      <text class="ts" x="766" y="344">RTX 2060 SUPER 8 GB</text>
+      <path class="ln" d="M718,128 H746" marker-end="url(#m)"/>
+      <path class="ln" d="M718,290 H746" marker-end="url(#m)"/>
+
+      <!-- response back -->
+      <path class="ln-b" d="M454,86 V22 H95 V58" marker-end="url(#mb)"/>
+      <text class="tb" x="112" y="16">JSON (ID) · JSON or NDJSON (Documents) on the same connection</text>
+    </svg>
+    </div>
+    <figcaption>Combined mode, as it runs now on one 8 GB GPU. Everything inside the green boundary lives in RAM for the length of one request; the JSON goes back on the same connection and the memory is released. One executor thread owns every engine: after each unit (a card side, or a document page with its re-reads) it takes the next ID request first, so an ID request waits at most one page; at most 5 ID units run between two pages, so documents keep moving. VL-1.6 is loaded once and shared by both APIs.</figcaption>
+  </figure>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Deployment mode</th><th>When</th><th>Layout</th><th>GPU memory</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Combined</strong></td><td>Now: testing and pilots</td><td>One process serves both APIs; engines shared and loaded on first use</td><td class="m">RTX 2060 SUPER 8 GB: everything loaded holds 4.1 GB; a 300 dpi page peaks at 8.3 GB (5.5 s instead of 3 s)</td></tr>
+      <tr><td><strong>Split</strong></td><td>Production</td><td>ID service and Documents service on separate GPUs, each preloading its engines and scaling on its own; same paths</td><td class="y">ID: 8 GB is enough (peak 3.8 GB per card) · Documents: 12 GB or more</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ FLOWS ============ -->
+<section>
+  <h2>4 · One request, per API</h2>
+  <div class="cols">
+    <div class="card"><h3>ID API</h3>
+      <ol>
+        <li>Caller sends <span class="mono">POST /v1/id/extract</span> with the front, and the back if there is one.</li>
+        <li>HTTP layer checks the key's scope, file types (magic bytes), sizes and image dimensions.</li>
+        <li>ID queue wait over 60 s → <span class="mono">429</span> with <span class="mono">Retry-After</span>; otherwise the request joins the ID queue, served first.</li>
+        <li>Executor reads each side three times (PP-OCRv5, PP-OCRv5 ×2.0, VL-1.6), runs both check layers, builds <span class="mono">id_document.v1</span>.</li>
+        <li>JSON goes back on the same connection, typically 3–6 s per side; every buffer is released.</li>
+      </ol></div>
+    <div class="card"><h3>Documents API</h3>
+      <ol>
+        <li>Caller sends <span class="mono">POST /v1/documents/extract</span> with the file.</li>
+        <li>HTTP layer checks the key's scope, file type, size and page count, and estimates the time.</li>
+        <li>Document queue wait over 5 minutes → <span class="mono">429</span>; otherwise the request joins the document queue.</li>
+        <li>Executor processes page by page: PP-StructureV3, the PDF text layer on digital pages, both check layers, VL-1.6 re-reads of rows that fail on scans; progress after each page.</li>
+        <li>Result on the same connection; if the caller disconnects, the executor stops after the current page.</li>
+      </ol></div>
+  </div>
+</section>
+
+<!-- ============ SYNC VS STREAM ============ -->
+<section>
+  <h2>5 · Documents API: plain JSON or a stream</h2>
+  <p>Proxies close a connection that stays silent for 60 seconds (the nginx default), and a single dense scanned page can take over a minute with a full VL-1.6 read (67 s measured). The Documents API therefore offers two response modes; the ID API always answers with plain JSON, because a card side takes seconds.</p>
+  <div class="cols">
+    <div class="card"><span class="cap">Plain JSON · short documents</span>
+<pre class="code">curl -X POST https://ocr.internal/v1/documents/extract \
+  -H "Authorization: Bearer $OCR_API_KEY" \
+  -H "Accept: application/json" \
+  -F "file=@invoice_457.pdf" \
+  -F "document_type=invoice" \
+  -F "client_reference=AP-2026-0912"</pre>
+<p class="muted">Use when the document will finish well inside your client and proxy timeouts: digital PDFs up to about 8 pages. Scans always use the stream.</p>
+    </div>
+    <div class="card"><span class="cap">NDJSON stream · any length</span>
+<pre class="code"><span class="c">Accept: application/x-ndjson  →  one JSON object per line</span>
+{"event":"accepted","request_id":"rq_7Hk…","pages":10,
+ "queue_position":1,"estimated_seconds":205}
+{"event":"page","page":1,"status":"done","seconds":19.8}
+{"event":"heartbeat"}
+{"event":"page","page":2,"status":"done","seconds":20.4}
+…
+{"event":"result","status":"needs_review","result":{…}}</pre>
+<p class="muted">A line at least every 10 s keeps every proxy happy and gives the caller live progress. If the caller disconnects, the service stops after the current page and frees the GPU.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESPONSE ============ -->
+<section>
+  <h2>6 · Documents API response: everything the project needs to store and review</h2>
+  <p>Both APIs use the same envelope: request id, status, schema, engine versions, summary, and per value its status (<span class="mono">verified</span>, <span class="mono">agreed</span>, <span class="mono">single_read</span> or <span class="mono">review</span>) and evidence, plus review items, checks and timing. The Documents API returns every printed field in four parts: <span class="mono">fields</span> (standard names), <span class="mono">other_fields</span> (everything else, under its printed label), <span class="mono">tables</span> (every column) and <span class="mono">codes</span> (decoded QR codes). Because the service keeps nothing, the response must let the project save it, show flagged values to a reviewer and audit it later without calling back.</p>
+<pre class="code">{ <span class="k">"request_id"</span>: "rq_7Hk…", <span class="k">"client_reference"</span>: "AP-2026-0912",
+  <span class="k">"status"</span>: <span class="w">"needs_review"</span>,     <span class="c">// "verified" when no value is review and every amount is verified</span>
+  <span class="k">"document_type"</span>: "invoice", <span class="k">"schema"</span>: "invoice.v1",
+  <span class="k">"source"</span>: { "sha256": "9b1e…", "pages": 1, "page_kinds": ["digital"] },
+  <span class="k">"engine"</span>: { "service": "1.0.0", "reader_a": "PP-StructureV3 / paddleocr 3.7.0", "reader_b": "pdf_text_layer" },
+  <span class="k">"summary"</span>: { "values": 41, "verified": 29, "agreed": 11, "single_read": 0, "review": 1 },
+  <span class="k">"fields"</span>: {                                <span class="c">// standard names, one list per document type</span>
+    "invoice_number": { "value": "GST/26-27/0457", "label": "Invoice No.", "status": <span class="ok">"verified"</span>,
+                        "evidence": ["A=B", "einvoice_qr"], "page": 1, "box": [612,118,840,142] },
+    "seller_gstin":   { "value": "27ABCDE1234F1Z0", "label": "GSTIN", "status": <span class="ok">"verified"</span>,
+                        "evidence": ["A=B", "gstin_mod36", "einvoice_qr"] },
+    "seller_name":    { "value": "Shree Traders", "label": null, "status": "agreed", "evidence": ["A=B"] },
+    "total":          { "value": "11800.00", "printed": "11,800.00", "currency": "INR", "status": <span class="ok">"verified"</span>,
+                        "evidence": ["A=B", "taxable+cgst+sgst=total", "einvoice_qr"] } },
+  <span class="k">"other_fields"</span>: [                         <span class="c">// everything else, under its printed label</span>
+    { "key": null, "label": "Vehicle No.", "value": "MH12 AB 1234", "status": "agreed", "page": 1, "box": [980,210,1180,236] } ],
+  <span class="k">"tables"</span>: [ { "page": 1, "role": "line_items",
+    "columns": [ { "header": "Description of Goods", "role": "description" }, { "header": "HSN/SAC", "role": "item_code" },
+                 { "header": "Qty", "role": "quantity" }, { "header": "Rate", "role": "unit_price" },
+                 { "header": "Amount", "role": "net_amount" }, { "header": "Batch", "role": null } ],
+    "rows": [ { "cells": ["A4 paper", "4802", "10", "1000.00", "10000.00", "B-17"],
+                "status": <span class="ok">"verified"</span>, "evidence": ["A=B", "qty*price=amount"] } ] } ],
+  <span class="k">"codes"</span>: [ { "type": "india_einvoice_qr", "signature_valid": true, "matches_page": true } ],
+  <span class="k">"review"</span>: [ { "field": "tables[0].rows[1].cells[0]", "candidates": ["Printer toner 85A", "Printer toner 8SA"],
+               "page": 1, "box": [120,640,520,672], "crop_png_base64": "iVBORw0…" } ],
+  <span class="k">"checks"</span>: [ { "name": "gst_split_intra_state", "passed": true }, { "name": "einvoice_qr", "passed": true } ],
+  <span class="k">"timing"</span>: { "queue_seconds": 0.0, "processing_seconds": 3.9 } }</pre>
+  <p class="muted">Amounts are strings (<span class="mono">"993.89"</span>), never floats, so no rounding creeps in. <span class="mono">sha256</span> lets the project detect duplicate uploads on its side. <span class="mono">crop_png_base64</span> is only present with <span class="mono">include=crops</span>, because the service has no stored page images to link to. Standard field names never change within a schema version; <span class="mono">other_fields</span> keep the printed label, with <span class="mono">key: null</span> when no standard name fits, so nothing on the page is lost. Receipts (<span class="mono">receipt.v1</span>, not tested yet) and statements (<span class="mono">bank_statement.v1</span>) use the same four parts; a statement's transactions are a table with every column the bank prints.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>India invoice deep dive</h3>
+      <ul>
+        <li>Classified into a subtype (tax invoice, bill of supply, credit/debit note, export under LUT/bond, reverse charge) before GST checks run, so a bill of supply isn't flagged <span class="mono">review</span> for missing CGST/SGST</li>
+        <li><span class="mono">codes</span> can carry two QR types: signed <span class="mono">irn_qr</span> (the IRP JWT, unchanged) and, on B2C invoices from sellers above ₹500 crore turnover, unsigned <span class="mono">b2c_dynamic_qr</span> (a UPI deep link) — counts only as a second reader</li>
+        <li>HSN/SAC values checked against a static prefix table for a valid 4/6/8-digit code; the turnover-based minimum-digit rule is informational only, since turnover isn't knowable from one invoice</li>
+        <li><span class="mono">eway_bill_no</span>, when printed, extracted as a plain reference field — no public check digit</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="mono">bank_statement.v1</span> deep dive</h3>
+      <ul>
+        <li>Each transaction row also carries a <span class="mono">channel</span> (<span class="mono">upi</span>/<span class="mono">neft</span>/<span class="mono">rtgs</span>/<span class="mono">imps</span>/<span class="mono">nach</span>/<span class="mono">cheque</span>/<span class="mono">atm</span>/<span class="mono">pos</span>/<span class="mono">interest</span>/<span class="mono">charge</span>/<span class="mono">unknown</span>), parsed from the narration by rule, plus VPA, UTR, RRN or counterparty name when present</li>
+        <li>Statement-level check: opening balance + Σcredits − Σdebits = closing balance; a mismatch sends the whole statement to <span class="mono">review</span> even when every row parsed cleanly</li>
+        <li>Password-protected statements rejected like e-Aadhaar and e-PAN PDFs — the caller supplies the password</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ID API ============ -->
+<section>
+  <h2>7 · ID API: contract and rules</h2>
+  <p><span class="mono">POST /v1/id/extract</span> returns <span class="mono">id_document.v1</span> as plain JSON: 3.4 s median per side on Test C (208 cards), 5.3 s at the 90th percentile, 11.4 s worst. Reading, checks and the first countries: sections 10 and 11 of the <a href="https://claude.ai/artifact/8WxubwtAL7p6xyxwxhZLnL">Dual-Check Document Reader</a>.</p>
+  <div class="cols">
+    <div class="card"><span class="cap">Request</span>
+<pre class="code">curl -X POST https://ocr.internal/v1/id/extract \
+  -H "Authorization: Bearer $OCR_API_KEY" \
+  -F "front=@front.jpg" \
+  -F "back=@back.jpg" \
+  -F "document_type=in_aadhaar" \
+  -F "country=IND"</pre>
+<p class="muted">Without <span class="mono">country</span>, the MRZ or the card's heading picks the template; unknown cards get generic fields.</p>
+    </div>
+    <div class="card"><span class="cap">Limits and errors</span>
+      <ul><li>Front and back, 10 MB each; a 2-page PDF counts as front and back</li><li>Time budget 30 s per side; queue wait at most 60 s</li><li>Plain JSON only</li><li>No card found, or an unsupported card type: <span class="mono">422</span></li></ul>
+    </div>
+  </div>
+<pre class="code">{ <span class="k">"request_id"</span>: "rq_9Qm…", <span class="k">"status"</span>: <span class="w">"needs_review"</span>,
+  <span class="k">"document_type"</span>: "passport", <span class="k">"schema"</span>: "id_document.v1",
+  <span class="k">"document"</span>: { "kind": "passport", "issuing_country": "LBN", "template": "generic_passport.v1" },
+  <span class="k">"engine"</span>: { "service": "1.1.0", "readers": ["PaddleOCR-VL-1.6", "PP-OCRv5 x2.0", "PP-OCRv5"] },
+  <span class="k">"summary"</span>: { "values": 6, "verified": 5, "review": 1 },
+  <span class="k">"data"</span>: {
+    "document_number":   { "value": "RL4827193", "status": <span class="ok">"verified"</span>, "evidence": ["mrz_check_digit", "mrz=printed"], "side": "front" },
+    "date_of_birth":     { "value": "1984-07-12", "printed": "12/07/1984", "status": <span class="ok">"verified"</span>, "evidence": ["mrz_check_digit", "mrz=printed"] },
+    "expiry_date":       { "value": "2031-02-03", "status": <span class="ok">"verified"</span>, "evidence": ["mrz_check_digit"] },
+    "surname_latin":     { "value": "HADDAD", "status": <span class="ok">"verified"</span>, "evidence": ["A=B", "mrz=printed"] },
+    "given_names_latin": { "value": "KARIM", "status": <span class="ok">"verified"</span>, "evidence": ["A=B", "mrz=printed"] },
+    "surname_ar":        { "value": null, "status": <span class="w">"review"</span>, "candidates": [<bdi>"حداد"</bdi>, <bdi>"حداده"</bdi>] } },
+  <span class="k">"mrz"</span>: { "format": "TD3", "valid": true, "checks": { "document_number": true, "birth_date": true, "expiry": true, "composite": true } },
+  <span class="k">"flags"</span>: { "expired": false, "eastern_digits": false },
+  <span class="k">"timing"</span>: { "queue_seconds": 0.0, "processing_seconds": 3.4 } }</pre>
+  <p>An Aadhaar PVC card, front and back, with a validly signed QR:</p>
+<pre class="code">{ <span class="k">"request_id"</span>: "rq_2Vd…", <span class="k">"status"</span>: <span class="ok">"verified"</span>,
+  <span class="k">"document_type"</span>: "in_aadhaar", <span class="k">"schema"</span>: "id_document.v1",
+  <span class="k">"document"</span>: { "kind": "id_card", "issuing_country": "IND", "template": "in_aadhaar_pvc.v1" },
+  <span class="k">"engine"</span>: { "service": "1.1.0", "readers": ["PaddleOCR-VL-1.6", "PP-OCRv5 en x2.0", "PP-OCRv5 devanagari x2.0", "aadhaar_secure_qr"] },
+  <span class="k">"summary"</span>: { "values": 6, "verified": 5, "agreed": 1, "review": 0 },
+  <span class="k">"data"</span>: {
+    "aadhaar_number": { "value": "XXXX XXXX 4820", "masked": true, "checksum": "pass", "status": <span class="ok">"verified"</span>,
+                        "evidence": ["A=B", "verhoeff", "aadhaar_qr_last4"], "side": "front" },
+    "name_latin":     { "value": "Rahul Sharma", "status": <span class="ok">"verified"</span>, "evidence": ["A=B", "aadhaar_qr"] },
+    "name_local":     { "value": "राहुल शर्मा", "script": "Deva", "status": "agreed", "evidence": ["A=B"] },
+    "date_of_birth":  { "value": "1990-08-15", "printed": "15/08/1990", "status": <span class="ok">"verified"</span>, "evidence": ["A=B", "aadhaar_qr"] },
+    "sex":            { "value": "M", "printed": "पुरुष / MALE", "status": <span class="ok">"verified"</span>, "evidence": ["A=B", "aadhaar_qr"] },
+    "address":        { "value": "S/O Mohan Sharma, 12 MG Road, Pune, Maharashtra 411001", "status": <span class="ok">"verified"</span>,
+                        "evidence": ["aadhaar_qr"], "side": "back" } },
+  <span class="k">"other_fields"</span>: [],
+  <span class="k">"codes"</span>: [ { "type": "aadhaar_secure_qr", "version": "V2", "signature_valid": true, "matches_print": true } ],
+  <span class="k">"flags"</span>: { "expired": false, "eastern_digits": false, "qr_mismatch": false },
+  <span class="k">"timing"</span>: { "queue_seconds": 0.0, "processing_seconds": 4.1 } }</pre>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Rule for the ID API</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Never return the portrait, the signature or any image of a face (including the photo inside the Aadhaar QR); <span class="mono">include=crops</span> gives text fields only</td><td>The service must not become a source of face images</td></tr>
+      <tr><td>ID values never appear in logs, metrics or error messages</td><td>ID data is sensitive personal data</td></tr>
+      <tr><td>Aadhaar numbers come back masked (<span class="mono">XXXX XXXX 1234</span>) unless the key has the scope <span class="mono">id:aadhaar_full</span>; the Verhoeff result is still reported</td><td>Indian law limits storing and displaying full Aadhaar numbers</td></tr>
+      <tr><td>A printed value that disagrees with a validly signed Aadhaar QR sets <span class="mono">flags.qr_mismatch</span> and goes to review</td><td>A sign of an edited card</td></tr>
+      <tr><td>Passport <span class="mono">address</span> (the demographic-page fields) follows the same rule as the Aadhaar number: masked by default, returned only under a dedicated scope</td><td>Newer books move this off the printed page onto a barcode read only by immigration systems</td></tr>
+      <tr><td>Religion, blood group and similar only with <span class="mono">include=sensitive</span></td><td>Return only what a project needs</td></tr>
+      <tr><td>Its own key scope, <span class="mono">id:extract</span></td><td>Projects that only send documents can't send IDs</td></tr>
+      <tr><td><span class="mono">include=raw</span> not offered</td><td>Raw text holds every field on the card</td></tr>
+      <tr><td>An expired document returns <span class="mono">flags.expired: true</span>, not an error</td><td>The consuming project decides</td></tr>
+      <tr><td>A result states what the card says, not that it is genuine</td><td>No authenticity, face or liveness checks; a valid Aadhaar QR signature proves the QR data came from UIDAI, not who holds the card</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ ERRORS ============ -->
+<section>
+  <h2>8 · Status codes</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Code</th><th>When</th><th>What the caller does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">200</td><td>Finished; <span class="mono">status</span> is <span class="mono">verified</span> or <span class="mono">needs_review</span></td><td>Save the JSON; send <span class="mono">review</span> items to a person</td></tr>
+      <tr><td class="mono">400 · 415</td><td>Not a PDF/PNG/JPEG/TIFF by its magic bytes, encrypted PDF, corrupt file</td><td>Fix the input; don't retry</td></tr>
+      <tr><td class="mono">401 · 403</td><td>Missing or unknown API key · key not scoped for this API</td><td>Fix the key or ask for the scope</td></tr>
+      <tr><td class="mono">413</td><td>ID: an image over 10 MB · Documents: over 20 MB or over the page limit (30 digital, 10 scanned)</td><td>Resize, or split the document and send the parts</td></tr>
+      <tr><td class="mono">422</td><td>Not a supported document type, no card found, or nothing readable</td><td>Route to manual handling, or use the other API</td></tr>
+      <tr><td class="mono">429</td><td>Queue wait would exceed the API's bound (ID 60 s, Documents 5 minutes); <span class="mono">Retry-After</span> says when</td><td>Retry later, or try another machine</td></tr>
+      <tr><td class="mono">503</td><td>Engines still loading after a restart</td><td>Retry after a few seconds</td></tr>
+      <tr><td class="mono">504</td><td>Over the time budget (30 s per card side; 20 s per digital page, 120 s per scanned page)</td><td>Retry once; if it repeats, manual handling</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ RESPONSIBILITIES ============ -->
+<section>
+  <h2>9 · Who does what</h2>
+  <div class="cols">
+    <div class="card"><h3>Extraction service</h3>
+      <ul><li>Validate the upload; reject what it can't read</li><li>Read every value with two readers; run both check layers</li><li>Return complete JSON with status and evidence for every value</li><li>Keep only counts and timings (<span class="mono">/metrics</span>), never content</li><li>Publish versioned output schemas for both APIs</li></ul></div>
+    <div class="card"><h3>Each consuming project</h3>
+      <ul><li>Call the right API with a key scoped for it</li><li>Store the original file and the JSON, under its own retention rules</li><li>Review UI for <span class="mono">needs_review</span> values; save corrections</li><li>Retry on 429/503/504; de-duplicate by <span class="mono">sha256</span></li><li>Audit trail: who uploaded, who approved</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ TRADE-OFFS ============ -->
+<section>
+  <h2>10 · Trade-offs, and how to handle them</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Trade-off or risk</th><th>Effect</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Restart or crash mid-request</td><td>That request is lost</td><td>Caller retries (safe: extraction has no side effects); <span class="mono">/ready</span> lets the load balancer avoid a restarting machine</td></tr>
+      <tr><td>No server-side idempotency</td><td>A retried upload is processed twice</td><td>Only costs GPU time; caller de-duplicates by <span class="mono">sha256</span></td></tr>
+      <tr><td>Long documents hold a connection</td><td>Minutes-long HTTP requests</td><td>NDJSON stream with heartbeats; page limit; <span class="mono">proxy_buffering off</span></td></tr>
+      <tr><td>No stored corrections</td><td>The service can't learn from reviewers' fixes</td><td>Consented documents and corrections shared back as test cases; improvements ship as new versions</td></tr>
+      <tr><td>Combined mode: one GPU executor for both APIs</td><td>An ID request can wait behind one document page (3–6 s)</td><td>ID units go first between pages; <span class="mono">coverage=full</span> (up to 67 s per page) only in split mode</td></tr>
+      <tr><td>Split mode: VL-1.6 on both GPUs</td><td>2.8 GB of the same model on each machine</td><td>Accepted: it buys isolation and independent scaling</td></tr>
+      <tr><td>Combined mode peaks at 8.3 GB on a 300 dpi page</td><td>Pages run 5.5 s instead of 3 s on the 8 GB card</td><td>float16 VL-1.6, one PP-OCRv5 copy, cache release, lazy loading (done); split mode or a 12 GB+ GPU</td></tr>
+      <tr><td>Windows driver spills GPU memory into system RAM</td><td>Before the fixes, one card took 10+ minutes</td><td>Cache release (done); time budgets. On 8 GB keep the driver default, so a brief peak slows down instead of crashing; on 12 GB+ set <em>Prefer No Sysmem Fallback</em></td></tr>
+      <tr><td>Lazy loading</td><td>The first request after a load waits ~7 s (VL-1.6) or ~26 s (PP-StructureV3)</td><td>Testing only; production preloads each API's engines before <span class="mono">/ready</span></td></tr>
+      <tr><td>Caller picks the wrong API</td><td><span class="mono">422</span></td><td>Each API's <span class="mono">auto</span> covers its own types; the error names the other API</td></tr>
+      <tr><td>Memory could leak data (swap, crash dumps)</td><td>RAM contents can reach disk through the OS</td><td>Crash dumps off; free buffers in <span class="mono">finally</span>; page file on an encrypted drive</td></tr>
+      <tr><td>ID cards tested on synthetic images only</td><td>Real photos (glare, holograms, patterned backgrounds) will score lower</td><td>20–30 real cards before building further; pilot before rollout</td></tr>
+      <tr><td>Eastern-digit, Persian and Pashto IDs</td><td>Every number goes to review</td><td>Safe by design; automating them needs a stronger digit reader, a separate project</td></tr>
+      <tr><td>Documents engine tested on 3 synthetic documents</td><td>Real documents will score lower</td><td>Held-out test set, then a pilot with one project</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ CAPACITY ============ -->
+<section>
+  <h2>11 · Capacity per API on one RTX 2060 SUPER</h2>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>API</th><th>Input</th><th>Per unit</th><th>Units per hour</th><th>Response</th></tr></thead>
+    <tbody>
+      <tr><td>ID</td><td>ID card or passport, one side</td><td class="mono">3.4 s median · 5.3 s p90 (Test C, float16)</td><td class="mono">~1,000 sides</td><td>JSON</td></tr>
+      <tr><td>Documents</td><td>Digital PDF</td><td class="mono">~6 s per page</td><td class="mono">~600 pages</td><td>JSON up to ~8 pages, stream beyond</td></tr>
+      <tr><td>Documents</td><td>Scan, targeted re-reads (default)</td><td class="mono">1–4 s per page + re-reads</td><td class="mono">to measure (Phase 1b)</td><td>Stream</td></tr>
+      <tr><td>Documents</td><td>Scan, <span class="mono">coverage=full</span>, light (~10 rows)</td><td class="mono">~20 s per page</td><td class="mono">~180 pages</td><td>Stream</td></tr>
+      <tr><td>Documents</td><td>Scan, <span class="mono">coverage=full</span>, dense (~40 rows)</td><td class="mono">~70 s per page</td><td class="mono">~50 pages</td><td>Stream</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Setup</th><th>Engines loaded</th><th>GPU memory (VL-1.6 float16)</th><th>Fits 8 GB</th></tr></thead>
+    <tbody>
+      <tr><td>ID API alone</td><td>PP-OCRv5 + VL-1.6</td><td class="mono">holds 2.9 GB · peak 3.8 GB per card, 6.1 GB while loading</td><td class="y">yes</td></tr>
+      <tr><td>Documents API alone, digital PDFs</td><td>PP-StructureV3</td><td class="mono">holds 1.2 GB · peak 5.4 GB per 300 dpi page</td><td class="y">yes</td></tr>
+      <tr><td>Documents API alone, scans</td><td>PP-StructureV3 + VL-1.6</td><td class="mono">holds 4.0 GB · peak ~8.2 GB per 300 dpi page</td><td class="m">just over: pages slow to ~5.5 s</td></tr>
+      <tr><td>Both APIs, combined mode</td><td>all three, VL-1.6 shared</td><td class="mono">holds 4.1 GB · peak 8.3 GB per 300 dpi page</td><td class="m">just over: pages slow to ~5.5 s</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">In combined mode both APIs share the GPU time above. Scaling is simple because machines share nothing: split the APIs onto their own GPUs (ID on 8 GB, Documents on 12 GB+), then add machines per API behind the load balancer, routed by path and <span class="mono">/ready</span> wait time.</p>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section>
+  <h2>12 · Plan of action</h2>
+  <div class="plan">
+    <div class="phase"><span class="when">Phase 0<br>1–2 days</span><div>
+      <h3>Contracts for both APIs</h3>
+      <ul><li>Standard field lists per document type (ID countries and “every field” decided Sep 26)</li><li>Limits per API; key scopes per consuming project</li><li>Production GPUs for split mode (ID 8 GB, Documents 12 GB+)</li></ul>
+      <p class="exit">Exit: <span class="mono">id_document.v1</span>, <span class="mono">invoice.v1</span>, <span class="mono">receipt.v1</span>, <span class="mono">bank_statement.v1</span> signed off.</p></div></div>
+    <div class="phase"><span class="when">Phase 1a<br>2–3 weeks</span><div>
+      <h3>ID engine</h3>
+      <ul><li>First: 20–30 real cards per pack (India, Bahrain, Arabic) with hand-typed values through today's <span class="mono">read_card()</span></li><li><span class="mono">read_id()</span>: three country packs, fields by label, card finding and rotation, TD1 MRZ, number rules (Aadhaar Verhoeff, PAN, EPIC, licence, CPR, Saudi, UAE, Egyptian), Aadhaar Secure QR and masking, date checks, Eastern-digit rule per number</li><li>Test D: synthetic Indian and Bahraini cards, patterned backgrounds, glare, cards on a table, front and back, planted errors</li></ul>
+      <p class="exit">Exit: 0 wrong verified on real cards and Test D; review rate per card type measured.</p></div></div>
+    <div class="phase"><span class="when">Phase 1b<br>2–3 weeks, in parallel</span><div>
+      <h3>Documents engine</h3>
+      <ul><li><span class="mono">doc_lab.py</span>: PP-StructureV3 as reader A; the text layer and targeted VL-1.6 re-reads as reader B; both check layers</li><li>Every-field output: standard field lists, label–value pairing, all tables, QR decoding; GST, GSTIN and e-invoice QR checks</li><li>Test generator with planted errors for invoices, receipts and statements; 30 documents labelled field by field; held-out run</li></ul>
+      <p class="exit">Exit: 0 wrong verified on the held-out set; pairing precision and recall, seconds per page, re-read time and peak GPU memory measured.</p></div></div>
+    <div class="phase"><span class="when">Phase 2<br>1 week</span><div>
+      <h3>Platform and two APIs</h3>
+      <ul><li>FastAPI with two routers and the shared endpoints; two queues with ID-first scheduling</li><li>GPU executor with lazy loading or preload; JSON and NDJSON; time budgets</li><li>Upload validation, scoped API keys, no-content logging, crash dumps off</li></ul>
+      <p class="exit">Exit: combined mode on the 8 GB GPU: 100 cards and 100 documents through the APIs; zero files written; restart test passes.</p></div></div>
+    <div class="phase"><span class="when">Phase 3<br>1–2 weeks</span><div>
+      <h3>Pilots, one project per API</h3>
+      <ul><li>100 real cards; 50–100 real documents, with hand-checked values</li><li><span class="mono">/metrics</span> and alerts</li></ul>
+      <p class="exit">Exit: still 0 wrong verified; review rates agreed with each team.</p></div></div>
+    <div class="phase"><span class="when">Phase 4<br>as needed</span><div>
+      <h3>Split and scale</h3>
+      <ul><li>ID service and Documents service on separate GPUs; more machines per API</li><li>Speed: vLLM for VL-1.6 under WSL2</li></ul></div></div>
+  </div>
+  <p class="muted"><strong>Done on Sep 26:</strong> lazy <span class="mono">Engines</span> in <span class="mono">ocr_lab.py</span> (load on first use, VL-1.6 in float16, one PP-OCRv5 copy, cache release, unload). Test C re-run with it: 208 of 208 cards gave identical accepted numbers, 235 correct, 0 wrong; peak GPU memory 3.8 GB.</p>
+</section>
+
+<!-- ============ RE-VERIFICATION ============ -->
+<section>
+  <h2>13 · Re-verification (Sep 26 2026): what held, what broke</h2>
+  <p>Documents tested on a realistic 40-row, 2-page Arabic bank statement with all engines in one process and one worker thread; ID cards on the 208 Test C cards.</p>
+  <div class="tw-wrap"><table>
+    <thead><tr><th>Claim</th><th>Measured</th><th>Verdict</th><th>Design change</th></tr></thead>
+    <tbody>
+      <tr><td>Everything runs in memory, nothing written to disk</td><td>PDF bytes → pages → engines as arrays; no files created by the pipeline</td><td class="y">holds</td><td>none</td></tr>
+      <tr><td>Models created and run in one worker thread</td><td>Works for PP-OCRv5, PP-StructureV3 and VL-1.6</td><td class="y">holds</td><td>Create models inside the executor thread, not at import</td></tr>
+      <tr><td>All engines fit on the 8 GB GPU</td><td>Before: 8.2 GB held + 5.6 GB spilled into system RAM. After float16 VL-1.6, one PP-OCRv5 copy and cache release: <strong>4.1 GB held</strong>; a 300 dpi page still peaks at 8.3 GB</td><td class="m">just over</td><td>Two APIs; split mode puts the Documents API on a 12 GB+ GPU</td></tr>
+      <tr><td>float16 VL-1.6 keeps the ID results</td><td>Test C re-run: 208/208 identical accepted numbers, 0 wrong; 3.4 s median per side</td><td class="y">holds</td><td>float16 by default on GPUs without bfloat16</td></tr>
+      <tr><td>Scan ≈ 20 s per page</td><td><strong>VL-1.6: 67 s</strong> on a dense 40-row page (18 s on an 8-row page)</td><td class="n">wrong</td><td>Targeted re-reads by default; <span class="mono">coverage=full</span> only in split mode</td></tr>
+      <tr><td>Digital PDF ≈ 4 s per page</td><td>PP-StructureV3 at 300 dpi: 5–6 s per page</td><td class="m">close</td><td>Plan for ~6 s per page</td></tr>
+      <tr><td>Balance check catches row errors</td><td>PDF: 39/40 rows exact, and the check flagged exactly the one wrong row</td><td class="y">holds</td><td>none</td></tr>
+      <tr><td>Tables come out in reading order</td><td>PP-StructureV3 returned the 40 rows <strong>bottom to top</strong> on the PNG</td><td class="n">broke</td><td>Order rows by date and by the direction in which the balance chain holds</td></tr>
+      <tr><td>Columns found by header</td><td>Page 2 continues the table <strong>with no header row</strong></td><td class="n">gap</td><td>Continuation pages inherit the previous page's column map</td></tr>
+      <tr><td>Text layer = exact second reader</td><td>79/80 amounts present, but as loose text: no rows or columns</td><td class="m">partly</td><td>On digital PDFs, layer 1 confirms <em>digits</em> only; placement is proven by layer 2</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Sources: zero data retention for document APIs (LlamaIndex, Mistral) · nginx proxy_read_timeout default 60 s between reads · Azure Document Intelligence, AWS Textract and Google Document AI request limits · OWASP File Upload Cheat Sheet · PaddleOCR 3.0 serving · ICAO 9303 MRZ layouts · Saudi ID Luhn rule · Egyptian and Emirates ID number formats · Bahrain CPR format · Aadhaar Secure QR layout (pyaadhaar) · GSTIN mod-36 check · India e-invoice signed QR · NVIDIA sysmem fallback policy. In-memory processing and GPU memory measured locally with pypdfium2, OpenCV, PP-OCRv5, PP-StructureV3 and PaddleOCR-VL-1.6. Models ≤ 2B parameters.</footer>
+</div>
+
+</body>
+</html>
