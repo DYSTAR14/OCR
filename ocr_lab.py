@@ -14,7 +14,10 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-os.environ.setdefault("PADDLE_PDX_CACHE_HOME", r"G:\program_file\paddle_cache\paddlex")
+# Model cache: the author's machine keeps models on G:. Elsewhere PaddleX's own default (~/.paddlex) is used,
+# unless PADDLE_PDX_CACHE_HOME is already set.
+if os.name == "nt" and os.path.isdir(r"G:\program_file"):
+    os.environ.setdefault("PADDLE_PDX_CACHE_HOME", r"G:\program_file\paddle_cache\paddlex")
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
 
 import numpy as np
@@ -53,21 +56,28 @@ DOCS = {
 CONDITIONS = ["clean", "blur", "low-res", "noise", "photo"]
 
 # ---------------------------------------------------------------------------------------------
-# Rendering: Edge headless shapes every script correctly (Pillow here has no raqm, so it would
-# draw Indic conjuncts and Arabic joining wrong).
+# Rendering: headless Edge (or Chrome/Chromium) shapes every script correctly (Pillow here has no raqm,
+# so it would draw Indic conjuncts and Arabic joining wrong). Only needed to regenerate test images.
 # ---------------------------------------------------------------------------------------------
 EDGE_CANDIDATES = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 ]
+BROWSER_NAMES = ["msedge", "microsoft-edge", "google-chrome", "chromium", "chromium-browser", "chrome"]
 FONT_STACK = "'Segoe UI','Nirmala UI','Arial',sans-serif"
 
 
 def _edge() -> str:
+    """Path of a Chromium-based browser for headless screenshots (Edge first, then Chrome/Chromium on PATH)."""
+    import shutil
     for p in EDGE_CANDIDATES:
         if os.path.exists(p):
             return p
-    raise FileNotFoundError("Microsoft Edge not found; needed to render test images.")
+    for name in BROWSER_NAMES:
+        p = shutil.which(name)
+        if p:
+            return p
+    raise FileNotFoundError("No Edge, Chrome or Chromium found; one is needed to render test images.")
 
 
 def _line_is_rtl(line: str) -> bool:

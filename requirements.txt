@@ -1,0 +1,25 @@
+# Tested with Python 3.12 on Windows 11 + NVIDIA RTX 2060 SUPER 8 GB (Sep-Dec 2026).
+#
+# Install PaddlePaddle FIRST. It is not on PyPI's default index, so it is not listed here:
+#   GPU (CUDA 12.6 wheels; only an NVIDIA driver is needed, no CUDA toolkit):
+#     python -m pip install paddlepaddle-gpu==3.3.1 -i https://www.paddlepaddle.org.cn/packages/stable/cu126/ --extra-index-url https://pypi.org/simple
+#   CPU only:
+#     python -m pip install paddlepaddle==3.3.1 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/ --extra-index-url https://pypi.org/simple
+#
+# Then:
+#   python -m pip install -r requirements.txt
+
+# OCR engines: PP-OCRv5, PP-StructureV3, PaddleOCR-VL-1.6
+paddleocr[doc-parser]==3.7.0
+paddlex==3.7.2
+
+# Image and PDF handling
+numpy==2.3.5
+pillow==12.3.0
+opencv-contrib-python==4.10.0.84
+pypdfium2==5.13.0
+
+# Notebooks and result tables (VS Code's Jupyter extension needs only ipykernel;
+# for the browser UI also run: python -m pip install jupyterlab)
+pandas==3.0.6
+ipykernel>=7.3

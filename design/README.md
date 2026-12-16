@@ -19,14 +19,7 @@ First release (decided Sep 27): **India only**. Bahrain and the Arabic set (Saud
 | `html/dual_check_document_reader.html` | Visual design page for the pipelines (open in a browser) |
 | `html/extraction_api_blueprint.html` | Visual design page for the two APIs (open in a browser) |
 
-The PDFs and HTML pages include the diagrams; the Markdown files mark where each diagram belongs.
-
-Live versions (editable, private until shared):
-
-- Dual-Check Extraction Pipeline, design doc: https://claude.ai/code/artifact/d7180a33-1d54-462d-ad1e-d027ba6a31c8
-- Extraction API, design doc: https://claude.ai/code/artifact/9076120d-9137-4923-829e-10257d426f37
-- Dual-Check Document Reader, design page: https://claude.ai/artifact/8WxubwtAL7p6xyxwxhZLnL
-- Extraction API Blueprint, design page: https://claude.ai/artifact/4c748J7RQWJeCQ7GfH6BTS
+The PDFs and HTML pages include the diagrams; the Markdown files mark where each diagram belongs. Start with the PDFs: GitHub shows them in the browser. To view an HTML page, download it and open it in a browser.
 
 Evidence behind the numbers:
 
